@@ -1,9 +1,10 @@
 // Event bus nhỏ: để logic báo cho UI mà không phải import UI (tránh phụ thuộc vòng).
 //
 // Các sự kiện đang dùng:
-//   'toast'    (msg)  thông báo ngắn trên màn hình
-//   'gameover' (win)  kết thúc game, win = true/false
-//   'reset'           bắt đầu ván mới
+//   'toast'       (msg)   thông báo ngắn trên màn hình
+//   'gameover'    (win)   kết thúc game, win = true/false
+//   'reset'               bắt đầu ván mới
+//   'stagechange' (stage) đổi màn chơi (vẽ lại nền)
 
 const handlers = {};
 

@@ -1,4 +1,4 @@
-// Điểm vào của tầng UI: khởi tạo 2 tab và cập nhật mỗi khung hình.
+// Điểm vào của tầng UI: khởi tạo màn chọn màn, 2 tab và cập nhật mỗi khung hình.
 
 import { on } from '../core/events.js';
 import { makeIcons } from '../render/icons.js';
@@ -6,6 +6,7 @@ import { updateHud, resetHud } from './hud.js';
 import { renderShop, refreshShop } from './shop.js';
 import { renderInspector, inspectorSignature } from './inspector.js';
 import { renderInfoTab } from './infoTab.js';
+import { initStageSelect } from './stageSelect.js';
 import { bindInput } from './input.js';
 
 let inspSig;
@@ -19,6 +20,7 @@ function rebuildAll() {
 export function initUI(canvas) {
   makeIcons();
   renderInfoTab();
+  initStageSelect();
   bindInput(canvas);
   on('reset', rebuildAll);
   rebuildAll();

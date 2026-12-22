@@ -3,6 +3,7 @@
 
 import { TILE, COLS, ROWS, W, H, RENDER_SCALE } from '../config.js';
 import { S } from '../core/state.js';
+import { on } from '../core/events.js';
 import { TOWERS } from '../data/towers.js';
 import { lvOf, cellError } from '../logic/towers.js';
 import { buildBackground } from './background.js';
@@ -15,6 +16,7 @@ export function initRenderer(canvas) {
   canvas.width = W * RENDER_SCALE; canvas.height = H * RENDER_SCALE;
   ctx = canvas.getContext('2d');
   BG = buildBackground();
+  on('stagechange', () => { BG = buildBackground(); });
 }
 
 function dashedRing(x, y, r, color, fill) {

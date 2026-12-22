@@ -1,10 +1,11 @@
-// Nhập liệu hoàn toàn bằng chuột: bản đồ, nút điều khiển, chuyển tab.
+// Nhập liệu hoàn toàn bằng chuột: bản đồ, nút điều khiển, chuyển tab, chọn màn.
 
 import { TILE, W } from '../config.js';
 import { S } from '../core/state.js';
 import { placeTower, selectTower, clearSelection, towerAt } from '../logic/towers.js';
 import { startWave } from '../logic/waves.js';
 import { restart, togglePause, cycleSpeed } from '../logic/game.js';
+import { openStageSelect } from './stageSelect.js';
 import { $ } from './dom.js';
 
 // Đổi toạ độ chuột (px màn hình) sang ô (cột, hàng); canvas có thể bị co giãn bằng CSS.
@@ -21,12 +22,19 @@ export function switchTab(name) {
 }
 
 export function bindInput(canvas) {
-  // Màn hình chào khi mới vào game
+  // Màn hình chào -> mở màn hình Chọn màn chơi
   const startScreen = $('start-screen');
   const playBtn = $('play-btn');
   if (playBtn && startScreen) {
-    playBtn.onclick = () => startScreen.classList.add('hide');
+    playBtn.onclick = () => {
+      startScreen.classList.add('hide');
+      openStageSelect(false);
+    };
   }
+
+  // Mở màn hình chọn màn khi đang chơi hoặc sau khi thắng/thua
+  $('open-stages').onclick = () => openStageSelect(true);
+  $('over-stages').onclick = () => openStageSelect(false);
 
   // Chuyển 2 tab bên phải
   $('tab-build').onclick = () => {
@@ -52,12 +60,7 @@ export function bindInput(canvas) {
   canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); clearSelection(); });
 
   // Nút điều khiển
-  $('next').onclick = () => {
-    if (startScreen && !startScreen.classList.contains('hide')) {
-      startScreen.classList.add('hide');
-    }
-    startWave();
-  };
+  $('next').onclick = startWave;
   $('pause').onclick = togglePause;
   $('speed').onclick = cycleSpeed;
   $('restart').onclick = restart;

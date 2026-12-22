@@ -19,6 +19,9 @@
 
           <!-- HUD đè góc trên trái bản đồ -->
           <div class="map-hud">
+            <div class="hud-pill stage-pill" id="stagechip" title="Màn chơi hiện tại">
+              <span class="ic">🗺️</span><b id="stage-label">Màn 1</b>
+            </div>
             <div class="hud-pill gold" title="Vàng hiện có">
               <span class="ic">💰</span><b id="gold">0</b>
             </div>
@@ -35,8 +38,9 @@
 
           <!-- Điều khiển nhanh góc trên phải bản đồ -->
           <div class="map-ctrl">
+            <button id="open-stages" class="map-btn" title="Chọn màn chơi khác">🗺️ Đổi màn</button>
             <button id="speed" class="map-btn" title="Đổi tốc độ x1 / x2 / x3">⏩ x1</button>
-            <button id="pause" class="map-btn" title="Tạm dừng / Tiếp tục">⏸</button>
+            <button id="pause" class="map-btn" title="Tạm dừng / Tiếp tục">⏸ Tạm dừng</button>
           </div>
 
           <!-- Thông báo nhanh -->
@@ -46,7 +50,10 @@
           <div id="overlay">
             <h2 id="ot"></h2>
             <div class="sub" id="os"></div>
-            <button class="primary" id="restart">🔄 Chơi lại</button>
+            <div class="over-actions">
+              <button class="primary" id="restart">🔄 Chơi lại</button>
+              <button id="over-stages">🗺️ Chọn màn khác</button>
+            </div>
           </div>
         </div>
       </div>
@@ -57,7 +64,7 @@
       <section class="box wave-box">
         <div class="wave-top">
           <div id="preview"></div>
-          <button id="next" class="primary">▶ Bắt đầu</button>
+          <button id="next" class="primary">▶ Bắt đầu đợt 1</button>
         </div>
       </section>
 
@@ -85,10 +92,24 @@
   <!-- Màn hình chào toàn màn hình khi mới vào game -->
   <div id="start-screen">
     <div class="title-card">
-      <div class="badge">CHIẾN THUẬT THỦ THÀNH</div>
+      <div class="badge">BETA · CHIẾN THUẬT THỦ THÀNH</div>
       <h1>🏰 TOWER DEFENSE</h1>
-      <p>Xây dựng hệ thống tháp phòng thủ, nâng cấp sức mạnh và chặn đứng 30 đợt quái trước khi chúng tiến vào lâu đài.</p>
+      <p>Xây dựng hệ thống tháp phòng thủ, nâng cấp sức mạnh và chặn đứng các đợt quái trước khi chúng tiến vào lâu đài.</p>
       <button class="primary start-btn" id="play-btn">▶ Bắt đầu chơi</button>
+    </div>
+  </div>
+
+  <!-- Màn hình Chọn màn chơi (toàn màn hình, hiện sau màn hình chào) -->
+  <div id="stage-screen" class="hide">
+    <div class="stage-modal">
+      <div class="stage-modal-head">
+        <div>
+          <div class="badge">BETA · CHỌN MÀN CHƠI</div>
+          <h2>🗺️ Danh sách màn chơi</h2>
+        </div>
+        <button id="close-stages" hidden>✕ Quay lại trận</button>
+      </div>
+      <div id="stage-grid" class="stage-grid"></div>
     </div>
   </div>
 </div>

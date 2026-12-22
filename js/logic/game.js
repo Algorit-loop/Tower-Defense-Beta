@@ -1,7 +1,9 @@
-// Vòng lặp logic: ghép các hệ thống lại theo thứ tự, điều khiển thời gian.
+// Vòng lặp logic: ghép các hệ thống lại theo thứ tự, điều khiển thời gian và chuyển màn.
 
 import { STEP, MAX_SPEED } from '../config.js';
+import { getStage } from '../data/stages.js';
 import { S, resetState } from '../core/state.js';
+import { loadMap } from '../core/path.js';
 import { emit } from '../core/events.js';
 import { updateSpawning, checkWaveCleared } from './waves.js';
 import { updateEnemies, updateProjectiles } from './combat.js';
@@ -35,8 +37,16 @@ export function advance(realDt) {
   while (S.acc >= STEP && !S.over) { update(STEP); S.acc -= STEP; }
 }
 
+export function selectStage(stageId) {
+  const stage = getStage(stageId);
+  loadMap(stage);
+  resetState(stage.id);
+  emit('stagechange', stage);
+  emit('reset');
+}
+
 export function restart() {
-  resetState();
+  resetState(S.stageId);
   emit('reset');
 }
 

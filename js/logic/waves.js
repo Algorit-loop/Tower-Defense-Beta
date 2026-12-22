@@ -1,6 +1,5 @@
 // Đợt quái: gọi đợt, sinh quái theo hàng đợi, thưởng khi dọn sạch.
 
-import { MAX_WAVE } from '../config.js';
 import { S, nextId } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { WP } from '../core/path.js';
@@ -8,19 +7,22 @@ import { ENEMIES } from '../data/enemies.js';
 import { composition, enemyHp, spawnInterval, waveBonus } from '../data/waves.js';
 
 export function startWave() {
-  if (S.over || S.waveActive || S.wave >= MAX_WAVE) return;
-  const n = ++S.wave, comp = composition(n), q = [];
+  if (S.over || S.waveActive || S.wave >= S.maxWave) return;
+  const n = ++S.wave, comp = composition(n, S.stage), q = [];
   for (const t of ['normal', 'fast', 'tank']) for (let i = 0; i < comp[t]; i++) q.push(t);
   // xáo trộn quái thường, rồi boss luôn đi sau cùng
   for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
   for (let i = 0; i < comp.boss; i++) q.push('boss');
-  S.queue = q; S.spawnT = 0; S.waveActive = true; S.interval = spawnInterval(n);
+  S.queue = q; S.spawnT = 0; S.waveActive = true; S.interval = spawnInterval(n, S.stage);
 }
 
 function spawn(type) {
-  const E = ENEMIES[type], hp = enemyHp(type, S.wave);
+  const E = ENEMIES[type], m = S.stage.waveMod;
+  const hp = enemyHp(type, S.wave, S.stage);
+  const speed = E.speed * m.speedScale;
+  const reward = Math.max(1, Math.round(E.reward * m.rewardScale));
   S.enemies.push({
-    id: nextId(), type, hp, max: hp, speed: E.speed, r: E.r, reward: E.reward, cost: E.cost,
+    id: nextId(), type, hp, max: hp, speed, r: E.r, reward, cost: E.cost,
     d: 0,                          // quãng đường đã đi dọc đường
     slowT: 0, slowF: 1,            // thời gian còn bị chậm / hệ số tốc độ
     x: WP[0].x, y: WP[0].y, dx: 1, dy: 0,   // vị trí & hướng nhìn
@@ -40,10 +42,10 @@ export function updateSpawning(dt) {
 export function checkWaveCleared() {
   if (S.waveActive && !S.queue.length && !S.enemies.length) {
     S.waveActive = false;
-    const bonus = waveBonus(S.wave);
+    const bonus = waveBonus(S.wave, S.stage);
     S.gold += bonus;
     emit('toast', `Hoàn thành đợt ${S.wave}! +${bonus} vàng`);
-    return S.wave >= MAX_WAVE;
+    return S.wave >= S.maxWave;
   }
   return false;
 }

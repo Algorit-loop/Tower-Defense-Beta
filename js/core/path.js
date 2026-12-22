@@ -1,19 +1,55 @@
 // Hình học của bản đồ: đường đi, các ô bị chiếm (đường, cây, đá).
-// Được tính một lần khi nạp module, từ dữ liệu trong data/map.js.
+// Hỗ trợ nạp lại khi đổi màn qua loadMap(stage).
 
 import { TILE, COLS, ROWS } from '../config.js';
-import { WAYPOINTS, OBSTACLES } from '../data/map.js';
+import { STAGES } from '../data/stages.js';
 import { rng } from '../util/random.js';
 
-// Điểm ngoặt theo toạ độ pixel (tâm ô).
-export const WP = WAYPOINTS.map(([c, r]) => ({ x: (c + .5) * TILE, y: (r + .5) * TILE }));
-
-const segs = [];
+export const WP = [];
 export let totalLen = 0;
-for (let i = 0; i < WP.length - 1; i++) {
-  const a = WP[i], b = WP[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y);
-  segs.push({ a, b, len, start: totalLen });
-  totalLen += len;
+export const pathCells = new Set();
+export const blocked = new Map();
+
+let segs = [];
+
+export function loadMap(stage) {
+  WP.length = 0;
+  for (const [c, r] of stage.waypoints) {
+    WP.push({ x: (c + .5) * TILE, y: (r + .5) * TILE });
+  }
+
+  segs = [];
+  totalLen = 0;
+  for (let i = 0; i < WP.length - 1; i++) {
+    const a = WP[i], b = WP[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y);
+    segs.push({ a, b, len, start: totalLen });
+    totalLen += len;
+  }
+
+  // Tập các ô nằm trên đường đi, dạng "cột,hàng".
+  pathCells.clear();
+  for (const s of segs) {
+    const n = Math.ceil(s.len / 6);
+    for (let i = 0; i <= n; i++) {
+      const x = s.a.x + (s.b.x - s.a.x) * i / n, y = s.a.y + (s.b.y - s.a.y) * i / n;
+      pathCells.add(Math.floor(x / TILE) + ',' + Math.floor(y / TILE));
+    }
+  }
+
+  // Ô bị cây/đá chắn: Map "cột,hàng" -> 'tree' | 'rock'. Không đặt sát đường đi.
+  blocked.clear();
+  const obs = stage.obstacles;
+  const rnd = rng(obs.seed), near = new Set();
+  for (const k of pathCells) {
+    const [c, r] = k.split(',').map(Number);
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) near.add((c + dc) + ',' + (r + dr));
+  }
+  let tries = 0;
+  while (blocked.size < obs.count && tries++ < 600) {
+    const c = Math.floor(rnd() * COLS), r = Math.floor(rnd() * ROWS), k = c + ',' + r;
+    if (near.has(k) || blocked.has(k)) continue;
+    blocked.set(k, rnd() < obs.treeChance ? 'tree' : 'rock');
+  }
 }
 
 // Vị trí (x, y) tại quãng đường d tính từ điểm bắt đầu.
@@ -29,28 +65,5 @@ export function posAt(d) {
   return { x: l.x, y: l.y };
 }
 
-// Tập các ô nằm trên đường đi, dạng "cột,hàng".
-export const pathCells = new Set();
-for (const s of segs) {
-  const n = Math.ceil(s.len / 6);
-  for (let i = 0; i <= n; i++) {
-    const x = s.a.x + (s.b.x - s.a.x) * i / n, y = s.a.y + (s.b.y - s.a.y) * i / n;
-    pathCells.add(Math.floor(x / TILE) + ',' + Math.floor(y / TILE));
-  }
-}
-
-// Ô bị cây/đá chắn: Map "cột,hàng" -> 'tree' | 'rock'. Không đặt sát đường đi.
-export const blocked = new Map();
-{
-  const rnd = rng(OBSTACLES.seed), near = new Set();
-  for (const k of pathCells) {
-    const [c, r] = k.split(',').map(Number);
-    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) near.add((c + dc) + ',' + (r + dr));
-  }
-  let tries = 0;
-  while (blocked.size < OBSTACLES.count && tries++ < 500) {
-    const c = Math.floor(rnd() * COLS), r = Math.floor(rnd() * ROWS), k = c + ',' + r;
-    if (near.has(k) || blocked.has(k)) continue;
-    blocked.set(k, rnd() < OBSTACLES.treeChance ? 'tree' : 'rock');
-  }
-}
+// Nạp mặc định màn 1 khi khởi tạo module.
+loadMap(STAGES[0]);
