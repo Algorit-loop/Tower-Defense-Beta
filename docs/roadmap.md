@@ -1,0 +1,24 @@
+# Lộ trình phát triển (Roadmap)
+
+## Mốc 1 — Ổn định nền tảng (Chuẩn bị cho v1.0 nội bộ)
+- [ ] Khởi tạo Git để quản lý phiên bản & tag release.
+- [ ] Dọn repo: xóa thư mục rỗng (`src/`, `tools/`) và file bản cũ (`index_ex.html`).
+- [ ] Sửa lỗi nhỏ: chặn phím tắt (`U`, `S`, `P`, `1–4`) khi `S.over === true` ở `js/ui/input.js`.
+- [ ] Vẽ lâu đài theo điểm cuối `WP[WP.length - 1]` ở `js/render/background.js`.
+- [ ] Thêm unit test cơ bản cho `core/path.js` và `logic/` bằng `node --test`.
+
+## Mốc 2 — Release nội bộ v1.0 (Bản chơi hoàn chỉnh 1 màn)
+- [ ] Playtest & tinh chỉnh cân bằng toàn bộ 30 đợt.
+- [ ] Thêm âm thanh tối giản (Web Audio API) + nút bật/tắt tiếng.
+- [ ] Lưu kỷ lục cá nhân (`localStorage`) và nút tự động gọi đợt (`Auto-wave`).
+- [ ] Deploy lên web nội bộ (Nginx / GitHub Pages) kèm hiển thị số phiên bản.
+
+## Mốc 3 — Hệ thống nhiều màn & Hiệu ứng (v1.1+)
+- [ ] Refactor `map.js` → `stages.js` và `path.js` hỗ trợ `loadMap(stage)`.
+- [ ] Thêm màn hình chọn màn (Stage Select) với máu thành, vàng đầu và số đợt riêng từng màn.
+- [ ] Tách `logic/statusEffects.js` để hỗ trợ thêm hiệu ứng (`dot`, `stun`, `armor`, `immune`).
+- [ ] Thêm 1–2 loại tháp mới và 1–2 loại quái có kỹ năng riêng.
+
+## Mốc 4 — Đa thiết bị & Cộng đồng nội bộ (v1.2+)
+- [ ] Responsive UI + hỗ trợ cảm ứng cho điện thoại/tablet.
+- [ ] Bảng xếp hạng nội bộ (nếu triển khai backend nhẹ).

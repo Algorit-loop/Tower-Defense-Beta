@@ -1,0 +1,24 @@
+# 01. Tổng quan & Yêu cầu (Overview & Requirements)
+
+## 1. Tầm nhìn sản phẩm
+- **Thể loại:** Tower Defense 2D (chiến thuật thời gian thực).
+- **Nền tảng chính:** Web HTML5 (Canvas 2D + Vanilla JS ES Modules), không cần cài đặt hay build.
+- **Định hướng dài hạn:** Game có **nhiều màn chơi (Stages)**, mỗi màn có bản đồ, máu thành và nhịp đợt quái riêng; hệ thống **tháp** và **quái** đa dạng với các **hiệu ứng trạng thái** tương tác lẫn nhau.
+- **Khả năng mở rộng nền tảng:** Thiết kế web-first, sau này có thể đóng gói sang Desktop (Tauri/Electron) hoặc Mobile (Capacitor) nếu cần.
+
+## 2. Yêu cầu chức năng (Functional Requirements)
+| Nhóm | Tính năng | Trạng thái |
+|---|---|---|
+| Cốt lõi | Xây, nâng cấp (4 cấp), bán tháp, chọn ưu tiên mục tiêu | `[Đã có]` |
+| Chiến đấu | Đạn ngắm đón đầu, va chạm thật, nổ lan, làm chậm | `[Đã có]` |
+| Điều khiển | Tạm dừng (`P`), tua `x1/x2/x3`, phím tắt, xem trước đợt | `[Đã có]` |
+| Màn chơi | Nhiều màn (Stage Select), mỗi màn có map / máu thành / số wave riêng | `[Dự kiến]` |
+| Hiệu ứng | Mở rộng hiệu ứng (đốt cháy, độc, giáp, hồi máu, miễn nhiễm...) | `[Dự kiến]` |
+| Âm thanh | Hiệu ứng âm thanh (Web Audio API) + nút Mute | `[Dự kiến]` |
+| Tiến trình | Lưu màn đã mở khóa & kỷ lục (`localStorage`) | `[Dự kiến]` |
+
+## 3. Yêu cầu kỹ thuật (Non-Functional Requirements)
+- **Độc lập logic:** Tầng `logic/` không phụ thuộc DOM/Canvas để dễ test và bảo trì.
+- **Ổn định tốc độ:** Fixed timestep `1/60s` đảm bảo `x1/x2/x3` cho kết quả giống nhau.
+- **Hiệu năng:** Ổn định 60 FPS; vẽ nền tĩnh 1 lần; chỉ ghi DOM khi dữ liệu thay đổi.
+- **Offline-ready:** Không bắt buộc có internet để chạy game.

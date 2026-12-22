@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower Defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e1220; --bg2:#151b2e; --panel:#1a2136; --panel2:#222b45; --line:#2d3857;
+    --text:#eef2fb; --muted:#8f9bb8; --gold:#ffc857; --green:#5fe08a; --red:#ff6b6b; --blue:#59b6ff;
+    --head:'Baloo 2','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; }
+  body { background:radial-gradient(1200px 700px at 30% -10%, #1d2748 0%, var(--bg) 60%) fixed; color:var(--text);
+         font:600 14px/1.4 var(--body); user-select:none; min-height:100vh; }
+  #app { height:100vh; display:flex; flex-direction:column; padding:10px 14px; }
+
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; flex-shrink:0; }
+  .logo { font:800 26px var(--head); letter-spacing:.5px; margin-right:6px;
+          background:linear-gradient(180deg,#ffe29a,#ffb347); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .chip { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line);
+          border-radius:12px; padding:6px 14px; box-shadow:0 2px 0 rgba(0,0,0,.25); }
+  .chip .ic { font-size:18px; }
+  .chip .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.8px; line-height:1; }
+  .chip b { font:800 20px/1 var(--head); display:block; }
+  .chip.gold b { color:var(--gold); } .chip.life b { color:var(--red); }
+  .spacer { flex:1; }
+  #preview { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted); }
+  #preview .e { display:inline-flex; align-items:center; gap:4px; background:var(--bg2); border:1px solid var(--line); border-radius:99px; padding:2px 10px 2px 6px; color:var(--text); }
+  #preview i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+  button { font:700 14px var(--body); color:var(--text); background:var(--panel2); border:1px solid var(--line);
+           border-radius:10px; padding:8px 14px; cursor:pointer; transition:.12s; }
+  button:hover:not(:disabled) { border-color:var(--gold); transform:translateY(-1px); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:linear-gradient(180deg,#ffd774,#ffb02e); color:#2a1d00; border-color:#ffd774; font-weight:800; box-shadow:0 3px 0 #b97a0c; }
+  button.primary:active:not(:disabled) { transform:translateY(2px); box-shadow:0 1px 0 #b97a0c; }
+  button.danger { border-color:#6a3040; color:#ffb3b3; }
+  button.danger:hover:not(:disabled) { border-color:var(--red); }
+
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 370px; gap:14px; align-items:stretch; }
+  .left { display:flex; flex-direction:column; min-height:0; min-width:0; }
+  #stagewrap { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #stage { position:relative; flex:none; border-radius:16px; overflow:hidden; border:2px solid var(--line); box-shadow:0 12px 40px rgba(0,0,0,.5); background:#2d5a27; }
+  canvas#c { display:block; width:100%; height:100%; cursor:crosshair; }
+  #toast { position:absolute; left:50%; top:14px; transform:translate(-50%,-10px); background:rgba(10,14,28,.92); border:1px solid var(--gold);
+           padding:6px 16px; border-radius:99px; opacity:0; transition:.25s; pointer-events:none; font-weight:800; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px;
+             background:rgba(8,10,20,.82); backdrop-filter:blur(4px); text-align:center; }
+  #overlay h2 { margin:0; font:800 46px var(--head); }
+  #overlay .sub { color:var(--muted); font-size:16px; margin-bottom:8px; }
+  #controls { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:8px; flex-shrink:0; text-align:center; }
+  kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font:700 11px var(--body); color:var(--text); }
+
+  aside { display:flex; flex-direction:column; gap:10px; min-height:0; }
+  aside .box { flex-shrink:0; }
+  aside .box.grow { flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+  #inspector { overflow-y:auto; min-height:0; padding-right:2px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; }
+  .box h3 { margin:0 0 10px; font:700 16px var(--head); letter-spacing:.4px; display:flex; align-items:center; gap:8px; }
+  .box h3::after { content:''; flex:1; height:1px; background:var(--line); }
+
+  .card { display:grid; grid-template-columns:58px 1fr; gap:10px; padding:9px; margin-bottom:8px; border-radius:12px; cursor:pointer;
+          background:var(--bg2); border:2px solid transparent; transition:.12s; position:relative; }
+  .card:last-child { margin-bottom:0; }
+  .card:hover { border-color:var(--line); background:#1b2340; }
+  .card.sel { border-color:var(--gold); background:#252a3f; box-shadow:0 0 0 3px rgba(255,200,87,.15); }
+  .card.poor { opacity:.55; }
+  .card canvas { width:58px; height:58px; background:radial-gradient(circle at 50% 40%, #4a8a3f, #2f6029); border-radius:10px; }
+  .card .top { display:flex; align-items:center; gap:6px; }
+  .card .nm { font:700 16px var(--head); }
+  .card .cost { margin-left:auto; color:var(--gold); font:800 15px var(--head); }
+  .card .key { font-size:10px; }
+  .card .ds { color:var(--muted); font-size:12px; margin:1px 0 5px; }
+  .bars { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; align-items:center; font-size:11px; }
+  .bars span.l { color:var(--muted); }
+  .bar { height:6px; background:#0d1222; border-radius:99px; overflow:hidden; position:relative; }
+  .bar i { position:absolute; inset:0 auto 0 0; border-radius:99px; background:linear-gradient(90deg,#59b6ff,#7be0ff); }
+  .bar.d i { background:linear-gradient(90deg,#ff8a5c,#ffc857); }
+  .bar.s i { background:linear-gradient(90deg,#5fe08a,#b4f06b); }
+  .tag { display:inline-block; margin-top:4px; font-size:11px; color:#b9c6ff; background:#232c4d; border-radius:6px; padding:1px 7px; }
+
+  .insp-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .insp-head img { width:52px; height:52px; border-radius:10px; background:radial-gradient(circle at 50% 40%, #4a8a3f, #2f6029); }
+  .insp-head .nm { font:800 19px var(--head); line-height:1.1; }
+  .lvl { display:flex; gap:4px; margin-top:3px; }
+  .lvl i { width:18px; height:6px; border-radius:99px; background:#0d1222; } .lvl i.on { background:var(--gold); }
+  .stats { display:grid; grid-template-columns:1fr auto; gap:3px 12px; font-size:13.5px; margin-bottom:10px; }
+  .stats .k { color:var(--muted); }
+  .stats .v { text-align:right; font-weight:800; }
+  .stats .v .to { color:var(--green); }
+  .stats .v .arrow { color:var(--muted); margin:0 3px; }
+  .upbox { border:1px dashed var(--line); border-radius:12px; padding:10px; margin-bottom:10px; background:var(--bg2); }
+  .upbox:hover { border-color:var(--green); }
+  .upbox .t { font:700 15px var(--head); color:var(--green); }
+  .upbox .d { color:var(--muted); font-size:12.5px; margin:2px 0 8px; }
+  .upbox ul { list-style:none; padding:0; margin:0 0 10px; font-size:13px; }
+  .upbox li { display:flex; justify-content:space-between; padding:2px 0; }
+  .upbox li b { color:var(--green); }
+  .upbox button { width:100%; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .modes { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:10px; }
+  .modes button { padding:5px 0; font-size:12px; }
+  .modes button.on { border-color:var(--gold); color:var(--gold); background:#2a2a3a; }
+  .lbl2 { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.7px; margin:0 0 4px; }
+  .tips { color:var(--muted); font-size:13px; } .tips p { margin:0 0 6px; } .tips b { color:var(--text); }
+
+  @media (max-width:1250px) { #preview { display:none; } }
+  @media (max-width:1100px) { main { grid-template-columns:minmax(0,1fr) 310px; } }
+  @media (max-height:900px) { .card .tag { display:none; } .card { margin-bottom:6px; padding:7px; } .box { padding:10px; } }
+  @media (max-height:800px) { .card .ds { display:none; } .logo { font-size:22px; } }
+  @media (max-height:680px) { .bars { display:none; } .card { grid-template-columns:44px 1fr; } .card canvas { width:44px; height:44px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🏰 TOWER DEFENSE</div>
+    <div class="chip gold"><span class="ic">💰</span><div><span class="lbl">Vàng</span><b id="gold">0</b></div></div>
+    <div class="chip life"><span class="ic">❤️</span><div><span class="lbl">Mạng</span><b id="lives">0</b></div></div>
+    <div class="chip"><span class="ic">🌊</span><div><span class="lbl">Đợt</span><b><span id="wave">0</span><span style="color:var(--muted);font-size:14px">/<span id="maxwave"></span></span></b></div></div>
+    <div id="preview"></div>
+    <div class="spacer"></div>
+    <button id="speed">⏩ x1</button>
+    <button id="pause">⏸ Tạm dừng</button>
+    <button id="next" class="primary">▶ Bắt đầu</button>
+  </header>
+
+  <main>
+    <div class="left">
+      <div id="stagewrap"><div id="stage">
+        <canvas id="c"></canvas>
+        <div id="toast"></div>
+        <div id="overlay"><h2 id="ot"></h2><div class="sub" id="os"></div><button class="primary" id="restart">Chơi lại</button></div>
+      </div></div>
+      <div class="hint"><kbd>1</kbd>–<kbd>4</kbd> chọn tháp · <kbd>Space</kbd> gọi đợt · <kbd>P</kbd> tạm dừng · <kbd>U</kbd> nâng cấp · <kbd>S</kbd> bán · <kbd>Esc</kbd>/chuột phải bỏ chọn</div>
+    </div>
+    <aside>
+      <section class="box"><h3>Tháp phòng thủ</h3><div id="shop"></div></section>
+      <section class="box grow"><h3>Chi tiết</h3><div id="inspector"></div></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+const TILE = 48, COLS = 20, ROWS = 12, MAX_WAVE = 30, W = COLS*TILE, H = ROWS*TILE, SCALE = 2;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+cv.width = W*SCALE; cv.height = H*SCALE;
+const $ = id => document.getElementById(id);
+
+// ================= Bản đồ =================
+const WP = [[-1,2],[15,2],[15,5],[3,5],[3,9],[19.5,9]].map(([c,r]) => ({x:(c+.5)*TILE, y:(r+.5)*TILE}));
+const segs = []; let totalLen = 0;
+for (let i = 0; i < WP.length-1; i++) {
+  const a = WP[i], b = WP[i+1], len = Math.hypot(b.x-a.x, b.y-a.y);
+  segs.push({a, b, len, start: totalLen}); totalLen += len;
+}
+const pathCells = new Set();
+for (const s of segs) {
+  const n = Math.ceil(s.len / 6);
+  for (let i = 0; i <= n; i++) {
+    const x = s.a.x + (s.b.x-s.a.x)*i/n, y = s.a.y + (s.b.y-s.a.y)*i/n;
+    pathCells.add(Math.floor(x/TILE) + ',' + Math.floor(y/TILE));
+  }
+}
+function posAt(d) {
+  d = Math.max(0, Math.min(totalLen, d));
+  for (const s of segs) if (d <= s.start + s.len) {
+    const t = (d - s.start) / s.len;
+    return {x: s.a.x + (s.b.x-s.a.x)*t, y: s.a.y + (s.b.y-s.a.y)*t};
+  }
+  const l = WP[WP.length-1]; return {x:l.x, y:l.y};
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
+
+// Ô bị chắn bởi cây/đá (cố định theo seed)
+const blocked = new Map();
+(function() {
+  const rnd = rng(11), near = new Set();
+  for (const k of pathCells) { const [c,r] = k.split(',').map(Number);
+    for (let dc=-1; dc<=1; dc++) for (let dr=-1; dr<=1; dr++) near.add((c+dc)+','+(r+dr)); }
+  let tries = 0;
+  while (blocked.size < 15 && tries++ < 500) {
+    const c = Math.floor(rnd()*COLS), r = Math.floor(rnd()*ROWS), k = c+','+r;
+    if (near.has(k) || blocked.has(k)) continue;
+    blocked.set(k, rnd() < .65 ? 'tree' : 'rock');
+  }
+})();
+
+// ================= Dữ liệu tháp =================
+const TOWERS = {
+  arrow: {
+    name:'Cung thủ', key:'1', cost:50, desc:'Bắn nhanh, giá rẻ. Tốt cho mọi giai đoạn.', speed:560,
+    levels:[{dmg:12,range:130,rate:.45},{dmg:18,range:130,rate:.40},{dmg:25,range:150,rate:.34},{dmg:36,range:170,rate:.27}],
+    upgrades:[{cost:40,name:'Mũi tên sắc',desc:'Mũi tên được mài sắc, bắn nhanh hơn một chút.'},
+              {cost:70,name:'Cung dài',desc:'Cung dài hơn: tăng tầm bắn và sát thương.'},
+              {cost:115,name:'Xạ thủ tinh nhuệ',desc:'Bắn liên thanh, tầm bắn rất xa.'}]},
+  cannon: {
+    name:'Đại bác', key:'2', cost:100, desc:'Đạn nổ gây sát thương lan. Đạn bay chậm, quái chạy nhanh có thể né.', speed:300,
+    levels:[{dmg:34,range:105,rate:1.3,splash:55},{dmg:48,range:105,rate:1.3,splash:62},{dmg:64,range:118,rate:1.15,splash:72},{dmg:90,range:130,rate:1.0,splash:88}],
+    upgrades:[{cost:80,name:'Thuốc súng nén',desc:'Tăng sát thương và vùng nổ.'},
+              {cost:135,name:'Nòng dài',desc:'Tăng tầm bắn, sát thương và tốc độ nạp.'},
+              {cost:210,name:'Đạn xuyên giáp',desc:'Nổ cực mạnh trên vùng rộng.'}]},
+  frost: {
+    name:'Tháp Băng', key:'3', cost:75, desc:'Làm chậm kẻ địch trúng đạn. Sát thương thấp nhưng cực hữu ích.', speed:420,
+    levels:[{dmg:5,range:110,rate:.8,slow:.55,slowT:1.6},{dmg:6,range:110,rate:.75,slow:.45,slowT:2.0},{dmg:9,range:125,rate:.7,slow:.38,slowT:2.3},{dmg:14,range:140,rate:.6,slow:.28,slowT:2.8}],
+    upgrades:[{cost:60,name:'Băng giá sâu',desc:'Làm chậm mạnh hơn và lâu hơn.'},
+              {cost:100,name:'Tinh thể lớn',desc:'Tăng tầm bắn, sát thương và hiệu ứng chậm.'},
+              {cost:160,name:'Bão tuyết',desc:'Gần như đóng băng kẻ địch trong thời gian dài.'}]},
+  sniper: {
+    name:'Bắn tỉa', key:'4', cost:150, desc:'Tầm cực xa, một phát rất đau. Bắn chậm.', speed:1000,
+    levels:[{dmg:100,range:270,rate:2.2},{dmg:160,range:270,rate:2.0},{dmg:240,range:310,rate:1.8},{dmg:360,range:360,rate:1.5}],
+    upgrades:[{cost:120,name:'Đạn nặng',desc:'Tăng mạnh sát thương, nạp đạn nhanh hơn.'},
+              {cost:180,name:'Ống ngắm tốt',desc:'Tăng tầm bắn, sát thương và tốc độ bắn.'},
+              {cost:260,name:'Xạ thủ huyền thoại',desc:'Tầm bắn gần như cả bản đồ, sát thương khủng.'}]},
+};
+const STAT_DEFS = [
+  {k:'dmg',   label:'Sát thương',    get:l => l.dmg,            fmt:v => Math.round(v)},
+  {k:'range', label:'Tầm bắn',       get:l => l.range,          fmt:v => Math.round(v)},
+  {k:'rate',  label:'Tốc độ bắn',    get:l => 1/l.rate,         fmt:v => v.toFixed(2)+'/s'},
+  {k:'dps',   label:'DPS (1 mục tiêu)', get:l => l.dmg/l.rate,  fmt:v => v.toFixed(0)},
+  {k:'splash',label:'Bán kính nổ',   get:l => l.splash||0,      fmt:v => Math.round(v)},
+  {k:'slow',  label:'Làm chậm',      get:l => l.slow?(1-l.slow)*100:0, fmt:v => Math.round(v)+'%'},
+  {k:'slowT', label:'Thời gian chậm',get:l => l.slowT||0,       fmt:v => v.toFixed(1)+'s'},
+];
+const MAXV = {dmg:0, range:0, rate:0};
+for (const d of Object.values(TOWERS)) for (const l of d.levels) {
+  MAXV.dmg = Math.max(MAXV.dmg, l.dmg); MAXV.range = Math.max(MAXV.range, l.range); MAXV.rate = Math.max(MAXV.rate, 1/l.rate);
+}
+const MODES = [['first','Đầu'],['strong','Mạnh'],['weak','Yếu'],['close','Gần']];
+
+const ENEMIES = {
+  normal:{name:'Thường',   hp:40,  speed:62,  reward:6,  r:11, cost:1, hi:'#ff8a80', mid:'#e5534b', lo:'#8e2323'},
+  fast:  {name:'Nhanh',    hp:26,  speed:118, reward:7,  r:9,  cost:1, hi:'#fff08a', mid:'#f2c744', lo:'#a07a0c'},
+  tank:  {name:'Giáp dày', hp:180, speed:38,  reward:15, r:15, cost:2, hi:'#b9895a', mid:'#7a5230', lo:'#3f2812'},
+  boss:  {name:'Boss',     hp:1500,speed:30,  reward:130,r:21, cost:5, hi:'#d58bff', mid:'#8e2de2', lo:'#4a137f'},
+};
+
+// ================= Vẽ sprite =================
+function drawTower(c, type, x, y, lvl, ang, recoil, t, alpha) {
+  c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, y);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(2, 7, 23, 16, 0, 0, 7); c.fill();
+  const ring = ['', '#9aa3b5', '#6fe08a', '#59a9ff', '#ffc857'][lvl];
+  let g = c.createRadialGradient(-7,-9,3, 0,0,23); g.addColorStop(0,'#b6bdcc'); g.addColorStop(1,'#4a5162');
+  c.fillStyle = g; c.beginPath(); c.arc(0,0,21,0,7); c.fill();
+  c.lineWidth = 3; c.strokeStyle = ring; c.stroke();
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.arc(0,0,15,0,7); c.fill();
+  if (lvl === 4) { c.shadowColor = '#ffc857'; c.shadowBlur = 10; c.strokeStyle = '#ffc857'; c.beginPath(); c.arc(0,0,21,0,7); c.stroke(); c.shadowBlur = 0; }
+
+  if (type === 'arrow') {
+    c.rotate(ang); c.translate(-recoil*3, 0);
+    let w = c.createLinearGradient(0,-4,0,4); w.addColorStop(0,'#c98f55'); w.addColorStop(1,'#7a4e26');
+    c.fillStyle = w; c.beginPath(); c.roundRect(-9,-3.5,28,7,3); c.fill();
+    c.strokeStyle = '#4e2f14'; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(6,-14); c.quadraticCurveTo(15,0,6,14); c.stroke();
+    c.strokeStyle = '#f1e6c8'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(6,-14); c.lineTo(6 - 5*(recoil>.01?0:1) - recoil*0, 0); c.lineTo(6,14); c.stroke();
+    c.fillStyle = '#e8e8ee'; c.beginPath(); c.moveTo(24,0); c.lineTo(17,-3); c.lineTo(17,3); c.fill();
+    c.fillStyle = '#9b6a3a'; c.beginPath(); c.arc(0,0,7,0,7); c.fill();
+  } else if (type === 'cannon') {
+    c.rotate(ang); c.translate(-recoil*6, 0);
+    let m = c.createLinearGradient(0,-8,0,8); m.addColorStop(0,'#6c7280'); m.addColorStop(.5,'#2b2f38'); m.addColorStop(1,'#15171c');
+    c.fillStyle = m; c.beginPath(); c.roundRect(-4,-7.5,28,15,4); c.fill();
+    c.fillStyle = '#3d424d'; c.fillRect(19,-9.5,6,19);
+    c.fillStyle = '#0b0c0f'; c.beginPath(); c.ellipse(25,0,2,6,0,0,7); c.fill();
+    c.fillStyle = '#3a3f4a'; c.beginPath(); c.arc(0,0,9,0,7); c.fill();
+    c.fillStyle = '#8b92a1'; c.beginPath(); c.arc(-2,-2,3,0,7); c.fill();
+  } else if (type === 'frost') {
+    const pulse = .75 + Math.sin(t*3)*.25;
+    let gl = c.createRadialGradient(0,0,2, 0,0,26); gl.addColorStop(0,`rgba(140,230,255,${.65*pulse})`); gl.addColorStop(1,'rgba(140,230,255,0)');
+    c.fillStyle = gl; c.beginPath(); c.arc(0,0,26,0,7); c.fill();
+    c.translate(0, Math.sin(t*2)*1.5 - 2);
+    const shard = (rot, s) => { c.save(); c.rotate(rot); c.scale(s,s);
+      let ic = c.createLinearGradient(-8,-18,8,18); ic.addColorStop(0,'#f0fdff'); ic.addColorStop(.5,'#7fd8f7'); ic.addColorStop(1,'#2f8fd6');
+      c.fillStyle = ic; c.beginPath(); c.moveTo(0,-18); c.lineTo(8,0); c.lineTo(0,18); c.lineTo(-8,0); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.stroke(); c.restore(); };
+    shard(-.75,.7); shard(.75,.7); shard(0,1);
+    c.fillStyle = '#fff'; for (let i=0;i<3;i++){ const a = t*1.5 + i*2.09; c.beginPath(); c.arc(Math.cos(a)*18, Math.sin(a)*18, 1.8, 0, 7); c.fill(); }
+  } else if (type === 'sniper') {
+    c.rotate(ang); c.translate(-recoil*7, 0);
+    c.fillStyle = '#1b1426'; c.beginPath(); c.roundRect(2,-2.6,36,5.2,2); c.fill();
+    c.fillStyle = '#4a3a63'; c.fillRect(2,-2.6,36,1.6);
+    c.fillStyle = '#2b2040'; c.fillRect(36,-3.6,4,7.2);
+    c.fillStyle = '#2a1f3d'; c.beginPath(); c.roundRect(6,-8.5,13,5,2); c.fill();
+    c.fillStyle = '#8ff'; c.beginPath(); c.arc(19,-6,1.8,0,7); c.fill();
+    let b = c.createRadialGradient(-3,-3,2,0,0,11); b.addColorStop(0,'#d19cf2'); b.addColorStop(1,'#5b2a85');
+    c.fillStyle = b; c.beginPath(); c.arc(0,0,10,0,7); c.fill();
+  }
+  c.restore();
+  // chấm cấp
+  c.save(); c.translate(x, y + 27); c.fillStyle = '#ffc857'; c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1;
+  for (let i = 0; i < lvl; i++) { c.beginPath(); c.arc((i-(lvl-1)/2)*7, 0, 2.6, 0, 7); c.fill(); c.stroke(); }
+  c.restore();
+}
+
+function drawEnemy(c, e, t) {
+  const E = ENEMIES[e.type], r = e.r, bob = Math.sin(e.phase + e.d*.13)*1.8;
+  const dx = e.dx, dy = e.dy, ang = Math.atan2(dy, dx);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(e.x, e.y+r*.75, r*1.05, r*.5, 0, 0, 7); c.fill();
+  c.save(); c.translate(e.x, e.y + bob);
+  if (e.type === 'fast') {
+    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (let i=-1;i<=1;i++) { c.beginPath(); c.moveTo(-dx*(r+3) - dy*i*5, -dy*(r+3) + dx*i*5); c.lineTo(-dx*(r+13) - dy*i*5, -dy*(r+13) + dx*i*5); c.stroke(); }
+  }
+  if (e.type === 'boss') {
+    c.fillStyle = E.lo;
+    for (let i=0;i<9;i++) { const a = i/9*Math.PI*2 + t*.4; c.save(); c.rotate(a); c.beginPath(); c.moveTo(r-2,-5); c.lineTo(r+8,0); c.lineTo(r-2,5); c.fill(); c.restore(); }
+  }
+  const g = c.createRadialGradient(-r*.35,-r*.4,r*.1, 0,0,r*1.1); g.addColorStop(0,E.hi); g.addColorStop(.55,E.mid); g.addColorStop(1,E.lo);
+  c.fillStyle = g; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
+  c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+  if (e.type === 'tank') {
+    c.strokeStyle = '#a9afbb'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.arc(0,0,r-1,ang-1.25,ang+1.25); c.stroke();
+    c.strokeStyle = '#5b606c'; c.lineWidth = 1.5; c.beginPath(); c.arc(0,0,r+1.5,ang-1.25,ang+1.25); c.stroke();
+  }
+  // mắt
+  const px = -dy, py = dx, ec = r*.38, es = r*.3;
+  for (const s of [-1,1]) {
+    const ex = dx*ec + px*es*s*1.1, ey = dy*ec + py*es*s*1.1 - 1;
+    c.fillStyle = e.type==='boss' ? '#ffd0d0' : '#fff'; c.beginPath(); c.arc(ex,ey,r*.26,0,7); c.fill();
+    c.fillStyle = e.type==='boss' ? '#d00' : '#1a1a1a'; c.beginPath(); c.arc(ex+dx*r*.1, ey+dy*r*.1, r*.13, 0, 7); c.fill();
+  }
+  if (e.type === 'boss') { // vương miện
+    c.fillStyle = '#ffd34d'; c.strokeStyle = '#8a6200'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-9,-r+1); c.lineTo(-9,-r-8); c.lineTo(-4.5,-r-3); c.lineTo(0,-r-10); c.lineTo(4.5,-r-3); c.lineTo(9,-r-8); c.lineTo(9,-r+1); c.closePath(); c.fill(); c.stroke();
+  }
+  if (e.slowT > 0) {
+    c.fillStyle = 'rgba(130,215,255,.45)'; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
+    c.strokeStyle = '#d4f3ff'; c.lineWidth = 1.5; c.setLineDash([3,3]); c.beginPath(); c.arc(0,0,r+3,0,7); c.stroke(); c.setLineDash([]);
+  }
+  if (e.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(.8,e.flash*4)})`; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); }
+  c.restore();
+  if (e.hp < e.max || e.type === 'boss') {
+    const w = r*2+8, bx = e.x-w/2, by = e.y - r - (e.type==='boss'?20:10), p = Math.max(0, e.hp/e.max);
+    c.fillStyle = 'rgba(0,0,0,.65)'; c.beginPath(); c.roundRect(bx-1,by-1,w+2,7,3); c.fill();
+    c.fillStyle = p > .5 ? '#5fe08a' : p > .25 ? '#ffc857' : '#ff6b6b'; c.beginPath(); c.roundRect(bx,by,w*p,5,2.5); c.fill();
+  }
+}
+
+// ---------- Nền tĩnh ----------
+let BG;
+function buildBG() {
+  BG = document.createElement('canvas'); BG.width = W*SCALE; BG.height = H*SCALE;
+  const c = BG.getContext('2d'); c.scale(SCALE, SCALE);
+  const rnd = rng(5);
+  const gg = c.createLinearGradient(0,0,0,H); gg.addColorStop(0,'#427f3b'); gg.addColorStop(1,'#356b31');
+  c.fillStyle = gg; c.fillRect(0,0,W,H);
+  for (let r=0;r<ROWS;r++) for (let col=0;col<COLS;col++) if ((r+col)%2) { c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(col*TILE,r*TILE,TILE,TILE); }
+  for (let i=0;i<900;i++) { const x = rnd()*W, y = rnd()*H; c.strokeStyle = rnd()<.5 ? 'rgba(20,70,20,.35)' : 'rgba(160,230,120,.28)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x,y); c.lineTo(x+(rnd()-.5)*3, y-3-rnd()*3); c.stroke(); }
+  for (let i=0;i<40;i++) { const x = rnd()*W, y = rnd()*H; if (pathCells.has(Math.floor(x/TILE)+','+Math.floor(y/TILE))) continue;
+    c.fillStyle = ['#fff','#ffd2e1','#ffe38a','#c9b6ff'][Math.floor(rnd()*4)]; c.beginPath(); c.arc(x,y,1.8,0,7); c.fill();
+    c.fillStyle = '#ffcc33'; c.beginPath(); c.arc(x,y,.8,0,7); c.fill(); }
+  // đường
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const trace = () => { c.beginPath(); c.moveTo(WP[0].x, WP[0].y); for (const p of WP) c.lineTo(p.x, p.y); };
+  trace(); c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = TILE+12; c.save(); c.translate(0,3); c.stroke(); c.restore();
+  trace(); c.strokeStyle = '#5e4524'; c.lineWidth = TILE+6; c.stroke();
+  trace(); c.strokeStyle = '#a58455'; c.lineWidth = TILE-2; c.stroke();
+  trace(); c.strokeStyle = '#c4a574'; c.lineWidth = TILE-10; c.stroke();
+  for (let i=0;i<260;i++) { const p = posAt(rnd()*totalLen); const a = rnd()*6.28, d = rnd()*TILE*.38;
+    c.fillStyle = rnd()<.5 ? 'rgba(110,80,40,.35)' : 'rgba(235,215,170,.4)'; c.beginPath(); c.arc(p.x+Math.cos(a)*d, p.y+Math.sin(a)*d, .8+rnd()*1.6, 0, 7); c.fill(); }
+  // cây & đá
+  for (const [k, kind] of blocked) {
+    const [col, row] = k.split(',').map(Number), x = (col+.5)*TILE, y = (row+.5)*TILE;
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x+3,y+14,18,8,0,0,7); c.fill();
+    if (kind === 'tree') {
+      c.fillStyle = '#6b4423'; c.fillRect(x-3,y+2,6,13);
+      for (const [ox,oy,rad,col2] of [[-8,2,12,'#2f7a35'],[8,2,12,'#2f7a35'],[0,-6,15,'#3b9441'],[-2,-10,8,'#58b055']]) {
+        const gr = c.createRadialGradient(x+ox-3,y+oy-4,2,x+ox,y+oy,rad); gr.addColorStop(0,'#6fcf6a'); gr.addColorStop(1,col2);
+        c.fillStyle = gr; c.beginPath(); c.arc(x+ox,y+oy,rad,0,7); c.fill(); }
+    } else {
+      for (const [ox,oy,rad] of [[-6,6,10],[7,8,8],[0,0,12]]) {
+        const gr = c.createRadialGradient(x+ox-3,y+oy-3,1,x+ox,y+oy,rad); gr.addColorStop(0,'#b8bdc8'); gr.addColorStop(1,'#5c6270');
+        c.fillStyle = gr; c.beginPath(); c.ellipse(x+ox,y+oy,rad,rad*.8,0,0,7); c.fill(); }
+    }
+  }
+  // lâu đài (căn cứ)
+  const kx = W-52, ky = 9*TILE-14;
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.ellipse && (c.beginPath(), c.ellipse(kx+26,ky+70,34,9,0,0,7), c.fill());
+  const wall = c.createLinearGradient(kx,0,kx+52,0); wall.addColorStop(0,'#aeb4c2'); wall.addColorStop(1,'#707789');
+  c.fillStyle = wall; c.fillRect(kx,ky+10,52,60);
+  for (let i=0;i<4;i++) c.fillRect(kx+i*14,ky,10,12);
+  c.fillStyle = '#4b3220'; c.beginPath(); c.moveTo(kx+14,ky+70); c.lineTo(kx+14,ky+48); c.arc(kx+26,ky+48,12,Math.PI,0); c.lineTo(kx+38,ky+70); c.fill();
+  c.strokeStyle = '#3d424f'; c.lineWidth = 1; for (let i=0;i<4;i++){ c.beginPath(); c.moveTo(kx,ky+22+i*12); c.lineTo(kx+52,ky+22+i*12); c.stroke(); }
+  c.strokeStyle = '#444'; c.lineWidth = 2; c.beginPath(); c.moveTo(kx+26,ky); c.lineTo(kx+26,ky-24); c.stroke();
+  c.fillStyle = '#3b82f6'; c.beginPath(); c.moveTo(kx+26,ky-24); c.lineTo(kx+44,ky-18); c.lineTo(kx+26,ky-12); c.fill();
+}
+
+// ================= Trạng thái =================
+let S, nextId = 1;
+function reset() {
+  S = {gold:220, lives:20, wave:0, towers:[], enemies:[], shots:[], fx:[], texts:[], queue:[], spawnT:0, interval:.8,
+       speed:1, paused:false, over:false, selType:null, selTower:null, hover:null, prevUp:false,
+       waveActive:false, t:0, kills:0, acc:0};
+  $('overlay').style.display = 'none';
+  sig.insp = sig.shop = null; renderShop(); updateUI(true);
+}
+
+function composition(n) {
+  const total = 6 + Math.floor(n*1.8);
+  const fast = n >= 3 ? Math.round(total*.25) : 0, tank = n >= 5 ? Math.round(total*.2) : 0;
+  const boss = n % 5 === 0 ? (n >= 25 ? 2 : 1) : 0;
+  return {normal: total-fast-tank, fast, tank, boss};
+}
+function startWave() {
+  if (S.over || S.waveActive || S.wave >= MAX_WAVE) return;
+  const n = ++S.wave, comp = composition(n), q = [];
+  for (const t of ['normal','fast','tank']) for (let i=0;i<comp[t];i++) q.push(t);
+  for (let i=q.length-1;i>0;i--) { const j = Math.floor(Math.random()*(i+1)); [q[i],q[j]] = [q[j],q[i]]; }
+  for (let i=0;i<comp.boss;i++) q.push('boss');
+  S.queue = q; S.spawnT = 0; S.waveActive = true; S.interval = Math.max(.3, .9 - n*.02);
+}
+function spawn(type) {
+  const E = ENEMIES[type], n = S.wave, hp = E.hp * (1 + .14*n) * Math.pow(1.035, n);
+  S.enemies.push({id:nextId++, type, hp, max:hp, speed:E.speed, d:0, r:E.r, reward:E.reward, cost:E.cost,
+                  slowT:0, slowF:1, x:WP[0].x, y:WP[0].y, dx:1, dy:0, flash:0, phase:Math.random()*6});
+}
+
+const lvOf = t => TOWERS[t.type].levels[t.level-1];
+const upCost = t => TOWERS[t.type].upgrades[t.level-1]?.cost;
+const sellValue = t => Math.round(t.spent * .7);
+
+function cellOK(c, r) {
+  const k = c+','+r;
+  if (c<0||r<0||c>=COLS||r>=ROWS) return 'Ngoài bản đồ';
+  if (pathCells.has(k)) return 'Không thể xây trên đường đi';
+  if (blocked.has(k)) return 'Ô này bị cây/đá chắn';
+  if (S.towers.some(t => t.c===c && t.r===r)) return 'Đã có tháp ở đây';
+  return null;
+}
+function placeTower(c, r) {
+  const def = TOWERS[S.selType], err = cellOK(c, r);
+  if (err) return toast(err);
+  if (S.gold < def.cost) return toast('Không đủ vàng!');
+  S.gold -= def.cost;
+  const t = {id:nextId++, type:S.selType, c, r, x:(c+.5)*TILE, y:(r+.5)*TILE, level:1, cd:0, spent:def.cost, angle:-Math.PI/2, recoil:0, mode:'first'};
+  S.towers.push(t); S.selTower = t; S.selType = null;
+  puff(t.x, t.y, '#fff', 8);
+}
+function upgrade() {
+  const t = S.selTower; if (!t) return; const c = upCost(t);
+  if (c == null || S.gold < c) return toast(c == null ? 'Đã tối đa' : 'Không đủ vàng!');
+  S.gold -= c; t.spent += c; t.level++; puff(t.x, t.y, '#ffc857', 14); text(t.x, t.y-26, 'Lv'+t.level+'!', '#ffc857');
+}
+function sell() {
+  const t = S.selTower; if (!t) return;
+  S.gold += sellValue(t); text(t.x, t.y-20, '+'+sellValue(t), '#ffc857');
+  S.towers = S.towers.filter(x => x !== t); S.selTower = null; S.prevUp = false;
+}
+
+// ================= Logic =================
+function text(x, y, txt, color) { S.texts.push({x, y, txt, color, life:.9, max:.9}); }
+function puff(x, y, color, n) { for (let i=0;i<n;i++) { const a = Math.random()*6.28, s = 30+Math.random()*90;
+  S.fx.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:.45, max:.45, color, size:2+Math.random()*2}); } }
+
+function dealDamage(e, dmg, slow, slowT) {
+  if (e.dead) return;
+  e.hp -= dmg; e.flash = .12;
+  text(e.x + (Math.random()-.5)*10, e.y - e.r - 6, Math.round(dmg), '#fff');
+  if (slow) { e.slowF = Math.min(e.slowT > 0 ? e.slowF : 1, slow); e.slowT = Math.max(e.slowT, slowT); }
+  if (e.hp <= 0) {
+    e.dead = true; S.gold += e.reward; S.kills++;
+    text(e.x, e.y - e.r - 16, '+'+e.reward, '#ffc857');
+    puff(e.x, e.y, ENEMIES[e.type].mid, e.type==='boss' ? 26 : 9);
+  }
+}
+
+function pickTarget(t, lv) {
+  let best = null, bv = 0;
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const dist = Math.hypot(e.x-t.x, e.y-t.y);
+    if (dist > lv.range + e.r) continue;
+    const v = t.mode === 'first' ? e.d : t.mode === 'strong' ? e.hp : t.mode === 'weak' ? -e.hp : -dist;
+    if (!best || v > bv) { best = e; bv = v; }
+  }
+  return best;
+}
+function fire(t, lv, target) {
+  const def = TOWERS[t.type], sp = def.speed;
+  let ax = target.x, ay = target.y; // ngắm đón đầu vị trí kẻ địch
+  for (let i=0;i<5;i++) {
+    const tt = Math.hypot(ax-t.x, ay-t.y) / sp;
+    const p = posAt(target.d + target.speed*target.slowF*tt); ax = p.x; ay = p.y;
+  }
+  const dist = Math.hypot(ax-t.x, ay-t.y) || 1, ux = (ax-t.x)/dist, uy = (ay-t.y)/dist;
+  t.angle = Math.atan2(uy, ux); t.recoil = 1;
+  const muzzle = t.type === 'sniper' ? 38 : t.type === 'frost' ? 0 : 22;
+  S.shots.push({type:t.type, x:t.x+ux*muzzle, y:t.y+uy*muzzle, vx:ux*sp, vy:uy*sp, speed:sp, ang:t.angle,
+                dmg:lv.dmg, splash:lv.splash||0, slow:lv.slow||0, slowT:lv.slowT||0,
+                travelled:0, aimDist:dist, maxDist:lv.range*1.25 + 40, ox:t.x, oy:t.y});
+}
+function segCircle(x1, y1, x2, y2, cx, cy, r) { // tâm có nằm trong r của đoạn thẳng không
+  const dx = x2-x1, dy = y2-y1, l2 = dx*dx+dy*dy || 1;
+  let u = ((cx-x1)*dx + (cy-y1)*dy)/l2; u = Math.max(0, Math.min(1, u));
+  return Math.hypot(x1+dx*u-cx, y1+dy*u-cy) <= r ? u : -1;
+}
+
+function update(dt) {
+  S.t += dt;
+  if (S.queue.length) { S.spawnT -= dt; if (S.spawnT <= 0) { spawn(S.queue.shift()); S.spawnT = S.interval; } }
+
+  for (const e of S.enemies) {
+    if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
+    e.flash = Math.max(0, e.flash - dt);
+    e.d += e.speed * e.slowF * dt;
+    const p = posAt(e.d), q = posAt(e.d + 2); e.x = p.x; e.y = p.y;
+    const l = Math.hypot(q.x-p.x, q.y-p.y); if (l > .01) { e.dx = (q.x-p.x)/l; e.dy = (q.y-p.y)/l; }
+    if (e.d >= totalLen && !e.dead) {
+      e.dead = true; S.lives = Math.max(0, S.lives - e.cost);
+      toast('Quái lọt vào căn cứ! -' + e.cost + ' mạng');
+      if (S.lives <= 0) { endGame(false); return; }
+    }
+  }
+
+  for (const t of S.towers) {
+    const lv = lvOf(t); t.cd -= dt; t.recoil = Math.max(0, t.recoil - dt*5);
+    const target = pickTarget(t, lv);
+    if (target) {
+      if (t.cd <= 0) { t.cd = lv.rate; fire(t, lv, target); }
+      else if (t.type !== 'frost') t.angle = Math.atan2(target.y-t.y, target.x-t.x);
+    }
+  }
+
+  // Đạn: chỉ gây sát thương khi thực sự va chạm
+  for (const s of S.shots) {
+    const step = s.speed*dt, nx = s.x + s.vx*dt, ny = s.y + s.vy*dt;
+    s.travelled += step;
+    if (s.type === 'cannon') {
+      if (s.travelled >= s.aimDist) {
+        const cx = s.ox + s.vx/s.speed*s.aimDist, cy = s.oy + s.vy/s.speed*s.aimDist;
+        for (const e of S.enemies) { if (e.dead) continue;
+          const d = Math.hypot(e.x-cx, e.y-cy);
+          if (d <= s.splash + e.r*.5) dealDamage(e, s.dmg * (1 - .4*Math.min(1, d/s.splash)));
+        }
+        S.fx.push({ring:true, x:cx, y:cy, r:s.splash, life:.3, max:.3, color:'255,170,70'});
+        puff(cx, cy, '#ffb05a', 8); s.done = true;
+      } else { s.x = nx; s.y = ny; }
+      continue;
+    }
+    let hit = null, hu = 2;
+    for (const e of S.enemies) { if (e.dead) continue;
+      const u = segCircle(s.x, s.y, nx, ny, e.x, e.y, e.r + 2);
+      if (u >= 0 && u < hu) { hu = u; hit = e; }
+    }
+    if (hit) {
+      dealDamage(hit, s.dmg, s.slow, s.slowT);
+      if (s.type === 'frost') puff(hit.x, hit.y, '#aeeaff', 5);
+      s.done = true;
+    } else if (s.travelled >= s.maxDist) s.done = true;
+    else { s.x = nx; s.y = ny; }
+  }
+
+  for (const f of S.fx) { f.life -= dt; if (!f.ring) { f.x += f.vx*dt; f.y += f.vy*dt; f.vx *= .93; f.vy *= .93; } }
+  for (const x of S.texts) { x.life -= dt; x.y -= 24*dt; }
+  S.enemies = S.enemies.filter(e => !e.dead);
+  S.shots = S.shots.filter(s => !s.done);
+  S.fx = S.fx.filter(f => f.life > 0);
+  S.texts = S.texts.filter(x => x.life > 0);
+
+  if (S.waveActive && !S.queue.length && !S.enemies.length) {
+    S.waveActive = false;
+    const bonus = 20 + S.wave*3; S.gold += bonus; toast(`Hoàn thành đợt ${S.wave}! +${bonus} vàng`);
+    if (S.wave >= MAX_WAVE) endGame(true);
+  }
+}
+
+function endGame(win) {
+  S.over = true;
+  $('ot').textContent = win ? '🏆 Chiến thắng!' : '💀 Thất bại';
+  $('os').textContent = (win ? `Bạn đã bảo vệ thành công cả ${MAX_WAVE} đợt` : `Bạn dừng ở đợt ${S.wave}/${MAX_WAVE}`) + ` · Hạ ${S.kills} quái`;
+  $('overlay').style.display = 'flex';
+}
+
+// ================= Vẽ khung hình =================
+function dashedRing(x, y, r, color, fill) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+}
+function draw() {
+  ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(BG, 0, 0);
+  ctx.setTransform(SCALE,0,0,SCALE,0,0);
+  const h = S.hover, t0 = S.t;
+
+  if (S.selType && h) { // lưới gợi ý khi đang đặt
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
+    for (let c=0;c<=COLS;c++) { ctx.beginPath(); ctx.moveTo(c*TILE,0); ctx.lineTo(c*TILE,H); ctx.stroke(); }
+    for (let r=0;r<=ROWS;r++) { ctx.beginPath(); ctx.moveTo(0,r*TILE); ctx.lineTo(W,r*TILE); ctx.stroke(); }
+  }
+  const sel = S.selTower;
+  if (sel) { // vòng tầm bắn hiện tại + xem trước khi nâng cấp
+    const lv = lvOf(sel), nx = TOWERS[sel.type].levels[sel.level];
+    dashedRing(sel.x, sel.y, lv.range, '#ffc857', 'rgba(255,200,87,.1)');
+    if (S.prevUp && nx && nx.range !== lv.range) {
+      dashedRing(sel.x, sel.y, nx.range, '#5fe08a', 'rgba(95,224,138,.12)');
+      ctx.fillStyle = '#5fe08a'; ctx.font = '800 12px Nunito, system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(`Tầm ${lv.range} → ${nx.range}`, sel.x, sel.y - nx.range - 6); ctx.textAlign = 'start';
+    }
+  }
+  if (S.selType && h) {
+    const err = cellOK(h.c, h.r);
+    ctx.fillStyle = err ? 'rgba(255,70,70,.4)' : 'rgba(255,255,255,.22)'; ctx.fillRect(h.c*TILE, h.r*TILE, TILE, TILE);
+    if (!err) {
+      const x = (h.c+.5)*TILE, y = (h.r+.5)*TILE;
+      dashedRing(x, y, TOWERS[S.selType].levels[0].range, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.08)');
+      drawTower(ctx, S.selType, x, y, 1, -Math.PI/2, 0, t0, .75);
+    }
+  } else if (h && !S.selType) {
+    const hov = S.towers.find(t => t.c===h.c && t.r===h.r);
+    if (hov && hov !== sel) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(h.c*TILE, h.r*TILE, TILE, TILE); }
+  }
+
+  for (const t of S.towers) drawTower(ctx, t.type, t.x, t.y, t.level, t.angle, t.recoil, t0);
+  for (const e of [...S.enemies].sort((a,b) => a.y-b.y)) drawEnemy(ctx, e, t0);
+
+  for (const s of S.shots) {
+    if (s.type === 'cannon') { // đạn pháo bay theo vòng cung giả
+      const p = Math.min(1, s.travelled/s.aimDist), lift = Math.sin(p*Math.PI)*14;
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x, s.y+3, 5, 2.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#1d2026'; ctx.beginPath(); ctx.arc(s.x, s.y-lift, 5.5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6b7280'; ctx.beginPath(); ctx.arc(s.x-1.5, s.y-lift-1.5, 1.8, 0, 7); ctx.fill();
+    } else if (s.type === 'arrow') {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
+      ctx.strokeStyle = '#7a4e26'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10,0); ctx.lineTo(5,0); ctx.stroke();
+      ctx.fillStyle = '#e8e8ee'; ctx.beginPath(); ctx.moveTo(9,0); ctx.lineTo(4,-3); ctx.lineTo(4,3); ctx.fill(); ctx.restore();
+    } else if (s.type === 'sniper') {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
+      const g = ctx.createLinearGradient(-28,0,4,0); g.addColorStop(0,'rgba(220,160,255,0)'); g.addColorStop(1,'#f0d4ff');
+      ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-28,0); ctx.lineTo(4,0); ctx.stroke(); ctx.restore();
+    } else {
+      const g = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,8); g.addColorStop(0,'#fff'); g.addColorStop(.4,'#9fe6ff'); g.addColorStop(1,'rgba(120,210,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, 7); ctx.fill();
+    }
+  }
+  for (const f of S.fx) {
+    const a = f.life/f.max;
+    if (f.ring) { ctx.fillStyle = `rgba(${f.color},${.45*a})`; ctx.strokeStyle = `rgba(255,220,150,${a})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r*(1-.35*a), 0, 7); ctx.fill(); ctx.stroke(); }
+    else { ctx.globalAlpha = a; ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(f.x, f.y, f.size*a+.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  for (const x of S.texts) {
+    ctx.globalAlpha = Math.min(1, x.life/x.max*1.6); ctx.font = '800 13px Nunito, system-ui';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(x.txt, x.x, x.y);
+    ctx.fillStyle = x.color; ctx.fillText(x.txt, x.x, x.y);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'start';
+  if (S.paused && !S.over) {
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.font = '800 48px "Baloo 2", system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('TẠM DỪNG', W/2, H/2); ctx.textAlign = 'start';
+  }
+}
+
+// ================= Giao diện =================
+const sig = {insp:null, shop:null, hud:{}};
+function setText(id, v) { if (sig.hud[id] !== v) { sig.hud[id] = v; $(id).textContent = v; } }
+let toastT;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1500); }
+
+const ICONS = {};
+function makeIcons() {
+  for (const type of Object.keys(TOWERS)) {
+    const c = document.createElement('canvas'); c.width = c.height = 116; const x = c.getContext('2d');
+    x.scale(2,2); drawTower(x, type, 29, 29, 1, -.6, 0, .8); ICONS[type] = c;
+  }
+}
+function statRows(type, lvIdx, nextIdx) {
+  const L = TOWERS[type].levels, cur = L[lvIdx], nxt = nextIdx != null ? L[nextIdx] : null; let html = '';
+  for (const d of STAT_DEFS) {
+    const a = d.get(cur), b = nxt ? d.get(nxt) : null;
+    if (!a && !b) continue;
+    const changed = b != null && Math.abs(b-a) > 1e-9, diff = changed ? b-a : 0;
+    html += `<div class="k">${d.label}</div><div class="v">${d.fmt(a)}` +
+      (changed ? `<span class="arrow">→</span><span class="to">${d.fmt(b)}</span>` : '') + `</div>`;
+  }
+  return html;
+}
+
+function renderShop() {
+  const el = $('shop'); el.innerHTML = '';
+  for (const [id, d] of Object.entries(TOWERS)) {
+    const l = d.levels[0], card = document.createElement('div'); card.className = 'card'; card.dataset.t = id;
+    const cnv = document.createElement('canvas'); cnv.width = cnv.height = 116; cnv.getContext('2d').drawImage(ICONS[id], 0, 0);
+    const info = document.createElement('div');
+    let tag = '';
+    if (l.splash) tag = `<span class="tag">💥 Nổ lan ${l.splash}</span>`;
+    if (l.slow) tag = `<span class="tag">❄️ Chậm ${Math.round((1-l.slow)*100)}% trong ${l.slowT}s</span>`;
+    if (id === 'sniper') tag = `<span class="tag">🎯 Tầm xa nhất</span>`;
+    if (id === 'arrow') tag = `<span class="tag">⚡ Bắn nhanh nhất</span>`;
+    info.innerHTML = `<div class="top"><span class="nm">${d.name}</span><kbd class="key">${d.key}</kbd><span class="cost">💰${d.cost}</span></div>
+      <div class="ds">${d.desc}</div>
+      <div class="bars">
+        <span class="l">Sát thương ${l.dmg}</span><div class="bar d"><i style="width:${l.dmg/MAXV.dmg*100}%"></i></div>
+        <span class="l">Tầm bắn ${l.range}</span><div class="bar"><i style="width:${l.range/MAXV.range*100}%"></i></div>
+        <span class="l">Tốc độ ${(1/l.rate).toFixed(1)}/s</span><div class="bar s"><i style="width:${(1/l.rate)/MAXV.rate*100}%"></i></div>
+      </div>${tag}`;
+    card.append(cnv, info); card.onclick = () => selectType(id); el.appendChild(card);
+  }
+}
+function refreshShop() {
+  document.querySelectorAll('.card').forEach(c => {
+    const d = TOWERS[c.dataset.t];
+    c.classList.toggle('sel', S.selType === c.dataset.t); c.classList.toggle('poor', S.gold < d.cost);
+  });
+}
+function selectType(id) { S.selType = S.selType === id ? null : id; S.selTower = null; S.prevUp = false; }
+
+function renderInspector() {
+  const el = $('inspector'), t = S.selTower;
+  if (!t) {
+    if (S.selType) {
+      const d = TOWERS[S.selType];
+      el.innerHTML = `<div class="tips"><p><b>Đang đặt: ${d.name}</b></p><p>Bấm vào một ô cỏ trống để xây. Vòng tròn trắng là tầm bắn.</p><p>Bấm chuột phải hoặc <kbd>Esc</kbd> để huỷ.</p></div>`;
+    } else el.innerHTML = `<div class="tips"><p><b>Chọn tháp</b> ở danh sách phía trên rồi bấm vào ô cỏ để xây.</p>
+      <p><b>Bấm vào tháp đã xây</b> để xem chi tiết, nâng cấp (xem trước tầm bắn khi rê chuột vào nút nâng cấp) hoặc bán.</p>
+      <p>Ô có cây/đá không xây được. Quái lọt vào căn cứ sẽ trừ mạng, quái càng mạnh càng trừ nhiều.</p></div>`;
+    return;
+  }
+  const d = TOWERS[t.type], up = d.upgrades[t.level-1], c = upCost(t), nextIdx = up ? t.level : null;
+  let h = `<div class="insp-head"><img src="${ICONS[t.type].toDataURL()}"><div><div class="nm">${d.name}</div>
+    <div class="lvl">${[1,2,3,4].map(i => `<i class="${i <= t.level ? 'on' : ''}"></i>`).join('')}</div></div></div>`;
+  h += `<div class="lbl2">Chỉ số hiện tại</div><div class="stats">${statRows(t.type, t.level-1, null)}</div>`;
+  h += `<div class="lbl2">Ưu tiên mục tiêu</div><div class="modes">${MODES.map(([k,n]) => `<button data-m="${k}" class="${t.mode===k?'on':''}">${n}</button>`).join('')}</div>`;
+  if (up) {
+    const nl = d.levels[t.level], cl = d.levels[t.level-1], items = [];
+    for (const sd of STAT_DEFS) { const a = sd.get(cl), b = sd.get(nl);
+      if (Math.abs(a-b) > 1e-9) items.push(`<li><span>${sd.label}</span><span>${sd.fmt(a)} → <b>${sd.fmt(b)}</b></span></li>`); }
+    h += `<div class="upbox" id="upbox"><div class="t">⬆ Lv${t.level+1}: ${up.name}</div><div class="d">${up.desc}</div><ul>${items.join('')}</ul>
+      <button class="primary" id="up" ${S.gold < c ? 'disabled' : ''}>Nâng cấp (U) · 💰${c}</button></div>`;
+  } else h += `<div class="upbox"><div class="t">⭐ Cấp tối đa</div><div class="d">Tháp này đã được nâng cấp hết.</div></div>`;
+  h += `<button class="danger" id="sell" style="width:100%">Bán (S) · +💰${sellValue(t)}</button>`;
+  el.innerHTML = h;
+  const ub = $('upbox');
+  if (ub && up) {
+    ub.onmouseenter = () => { S.prevUp = true; }; ub.onmouseleave = () => { S.prevUp = false; };
+    S.prevUp = ub.matches(':hover');
+    $('up').onclick = upgrade;
+  } else S.prevUp = false;
+  $('sell').onclick = sell;
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { t.mode = b.dataset.m; });
+}
+
+function renderPreview() {
+  const n = S.wave + 1;
+  if (n > MAX_WAVE) { $('preview').innerHTML = ''; return; }
+  const comp = composition(n);
+  $('preview').innerHTML = `<span>Đợt ${n}:</span>` + Object.entries(comp).filter(([,v]) => v).map(([k,v]) =>
+    `<span class="e" title="${ENEMIES[k].name}"><i style="background:${ENEMIES[k].mid}"></i>×${v}</span>`).join('');
+}
+
+function updateUI(force) {
+  setText('gold', S.gold); setText('lives', S.lives); setText('wave', S.wave); setText('maxwave', MAX_WAVE);
+  const nb = $('next'), dis = S.waveActive || S.over || S.wave >= MAX_WAVE;
+  if (nb.disabled !== dis) nb.disabled = dis;
+  setText('next', S.waveActive ? `Còn ${S.queue.length + S.enemies.length} quái` : S.wave === 0 ? '▶ Bắt đầu (Space)' : '▶ Đợt tiếp (Space)');
+  setText('pause', S.paused ? '▶ Tiếp tục' : '⏸ Tạm dừng'); setText('speed', '⏩ x' + S.speed);
+  refreshShop();
+  const t = S.selTower, c = t ? upCost(t) : null;
+  const s = [t ? t.id : 0, t ? t.level : 0, t ? t.mode : '', c != null && S.gold >= c, S.selType].join('|');
+  if (s !== sig.insp || force) { sig.insp = s; renderInspector(); }
+  const ps = S.wave + '|' + S.waveActive; if (ps !== sig.prev) { sig.prev = ps; renderPreview(); }
+}
+
+function cellFromEvent(ev) {
+  const r = cv.getBoundingClientRect(), k = W / r.width;
+  return {c: Math.floor((ev.clientX-r.left)*k/TILE), r: Math.floor((ev.clientY-r.top)*k/TILE)};
+}
+cv.addEventListener('mousemove', ev => { S.hover = cellFromEvent(ev); });
+cv.addEventListener('mouseleave', () => { S.hover = null; });
+cv.addEventListener('click', ev => {
+  if (S.over) return;
+  const {c, r} = cellFromEvent(ev), t = S.towers.find(t => t.c === c && t.r === r);
+  if (S.selType && !t) return placeTower(c, r);
+  S.selType = null; S.selTower = t || null; S.prevUp = false;
+});
+cv.addEventListener('contextmenu', ev => { ev.preventDefault(); S.selType = null; S.selTower = null; S.prevUp = false; });
+
+$('next').onclick = startWave;
+$('pause').onclick = () => { S.paused = !S.paused; };
+$('speed').onclick = () => { S.speed = S.speed % 3 + 1; };
+$('restart').onclick = reset;
+addEventListener('keydown', ev => {
+  const k = ev.key.toLowerCase();
+  if (k === ' ') { ev.preventDefault(); startWave(); }
+  else if (k === 'p') S.paused = !S.paused;
+  else if (k === 'u') upgrade();
+  else if (k === 's') sell();
+  else if (k === 'escape') { S.selType = null; S.selTower = null; S.prevUp = false; }
+  else for (const [id, d] of Object.entries(TOWERS)) if (d.key === k) selectType(id);
+});
+
+let last = performance.now();
+const STEP = 1/60;
+function loop(now) {
+  S.acc += Math.min(.1, (now - last)/1000) * S.speed; last = now;
+  if (S.paused || S.over) S.acc = 0;
+  while (S.acc >= STEP && !S.over) { update(STEP); S.acc -= STEP; }
+  draw(); updateUI(); requestAnimationFrame(loop);
+}
+function fit() {
+  const w = $('stagewrap'), k = Math.min(w.clientWidth/W, w.clientHeight/H), st = $('stage');
+  st.style.width = Math.floor(W*k) + 'px'; st.style.height = Math.floor(H*k) + 'px';
+}
+new ResizeObserver(fit).observe($('stagewrap')); addEventListener('resize', fit); fit();
+buildBG(); makeIcons(); reset(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

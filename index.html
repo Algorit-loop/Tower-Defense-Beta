@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower Defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🏰 TOWER DEFENSE</div>
+    <div class="chip gold"><span class="ic">💰</span><div><span class="lbl">Vàng</span><b id="gold">0</b></div></div>
+    <div class="chip life"><span class="ic">❤️</span><div><span class="lbl">Mạng</span><b id="lives">0</b></div></div>
+    <div class="chip"><span class="ic">🌊</span><div><span class="lbl">Đợt</span><b><span id="wave">0</span><span style="color:var(--muted);font-size:14px">/<span id="maxwave"></span></span></b></div></div>
+    <div id="preview"></div>
+    <div class="spacer"></div>
+    <button id="speed">⏩ x1</button>
+    <button id="pause">⏸ Tạm dừng</button>
+    <button id="next" class="primary">▶ Bắt đầu</button>
+  </header>
+
+  <main>
+    <div class="left">
+      <div id="stagewrap"><div id="stage">
+        <canvas id="c"></canvas>
+        <div id="toast"></div>
+        <div id="overlay"><h2 id="ot"></h2><div class="sub" id="os"></div><button class="primary" id="restart">Chơi lại</button></div>
+      </div></div>
+      <div class="hint"><kbd>1</kbd>–<kbd>4</kbd> chọn tháp · <kbd>Space</kbd> gọi đợt · <kbd>P</kbd> tạm dừng · <kbd>U</kbd> nâng cấp · <kbd>S</kbd> bán · <kbd>Esc</kbd>/chuột phải bỏ chọn</div>
+    </div>
+    <aside>
+      <section class="box"><h3>Tháp phòng thủ</h3><div id="shop"></div></section>
+      <section class="box grow"><h3>Chi tiết</h3><div id="inspector"></div></section>
+    </aside>
+  </main>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
