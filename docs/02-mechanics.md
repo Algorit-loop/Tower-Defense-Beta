@@ -2,7 +2,7 @@
 
 ## 1. Vòng lặp cốt lõi (Core Loop)
 1. **Chuẩn bị:** Quan sát bản đồ và thành phần đợt quái kế tiếp → dùng vàng xây/nâng cấp tháp.
-2. **Chiến đấu:** Gọi đợt quái (`Space`) → tháp tự chọn mục tiêu và bắn → hạ quái nhận vàng.
+2. **Chiến đấu:** Bấm nút gọi đợt → tháp tự chọn mục tiêu và bắn → hạ quái nhận vàng.
 3. **Thích ứng:** Điều chỉnh ưu tiên mục tiêu, xây thêm hoặc bán tháp (hoàn `70%` vốn) giữa trận.
 4. **Kết thúc màn:** Dọn sạch toàn bộ đợt của màn → **Thắng**; máu thành (mạng) về `0` → **Thua**.
 
@@ -32,5 +32,5 @@
 - **Hoàn tiền:** Bán tháp nhận lại `round(spent * 0.7)`.
 
 ## 5. Điều khiển (Controls)
-- **Desktop `[Đã có]`:** Chuột trái chọn/xây, chuột phải hoặc `Esc` hủy chọn, phím `1–4` chọn tháp, `Space` gọi đợt, `P` tạm dừng, `U` nâng cấp, `S` bán.
+- **Desktop `[Đã có]` (thuần chuột):** Chuột trái chọn/xây/nâng cấp/bán, chuột phải hoặc nút **Hủy** để bỏ chọn; chuyển giữa 2 tab **Xây tháp** và **Thông tin**.
 - **Mobile `[Dự kiến]`:** Chạm 1 lần chọn/xem trước tầm bắn, chạm xác nhận để xây/nâng cấp.

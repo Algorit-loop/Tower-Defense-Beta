@@ -34,11 +34,11 @@ js/
 │   ├── statusEffects.js   # [Dự kiến] Tách riêng khi có thêm dot/stun/armor
 │   └── effects.js         # Hiệu ứng hình ảnh thuần (particles, floating text)
 ├── render/                # Vẽ nền, tháp, quái, đạn, icon
-├── ui/                    # HUD, Shop, Inspector, Input, [Dự kiến: StageSelect]
+├── ui/                    # HUD nổi, Shop, Inspector, InfoTab (4 cấp tháp + quái), Input (thuần chuột), [Dự kiến: StageSelect]
 └── util/
     └── random.js          # PRNG có seed (mulberry32)
 ```
 
-## 3. Hai điểm cần refactor nhẹ khi lên "Nhiều màn chơi"
+## 3. Điểm cần refactor nhẹ khi lên "Nhiều màn chơi"
 1. **`core/path.js`:** Hiện đang tính `WP`, `pathCells`, `blocked` 1 lần duy nhất lúc nạp file. Cần chuyển sang hàm `loadMap(stage)` để tính lại mỗi khi người chơi chọn màn khác.
-2. **`render/background.js`:** Gọi lại `buildBackground()` khi đổi màn, và lấy vị trí lâu đài tự động từ `WP[WP.length - 1]` thay vì tọa độ cố định.
+2. **`render/background.js`:** Gọi lại `buildBackground()` khi đổi màn *(lâu đài đã tự đặt theo `WP[WP.length - 1]`)*.

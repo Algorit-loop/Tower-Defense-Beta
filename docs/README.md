@@ -13,6 +13,7 @@ Thư mục này là **nguồn tài liệu chuẩn (Modular GDD & Tech Docs)** c�
 | [design/towers.md](./design/towers.md) | Danh mục tháp, chỉ số theo cấp, nâng cấp, hiệu ứng riêng | `js/data/towers.js` |
 | [design/enemies.md](./design/enemies.md) | Danh mục quái, chỉ số, thưởng, kỹ năng/hiệu ứng riêng | `js/data/enemies.js` |
 | [architecture.md](./architecture.md) | Kiến trúc thư mục code, luồng phụ thuộc & hướng mở rộng nhiều màn | `js/` |
+| [rules.md](./rules.md) | Quy tắc code, quy tắc tài liệu & chuẩn Commit Message | — |
 | [roadmap.md](./roadmap.md) | Các giai đoạn phát triển & checklist release nội bộ | — |
 
 ## Nguyên tắc cập nhật

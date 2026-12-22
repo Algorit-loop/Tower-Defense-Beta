@@ -11,7 +11,7 @@
 |---|---|---|
 | Cốt lõi | Xây, nâng cấp (4 cấp), bán tháp, chọn ưu tiên mục tiêu | `[Đã có]` |
 | Chiến đấu | Đạn ngắm đón đầu, va chạm thật, nổ lan, làm chậm | `[Đã có]` |
-| Điều khiển | Tạm dừng (`P`), tua `x1/x2/x3`, phím tắt, xem trước đợt | `[Đã có]` |
+| Điều khiển | Thuần chuột: tạm dừng, tua `x1/x2/x3`, xem trước đợt, 2 tab (`Xây tháp` / `Thông tin`) | `[Đã có]` |
 | Màn chơi | Nhiều màn (Stage Select), mỗi màn có map / máu thành / số wave riêng | `[Dự kiến]` |
 | Hiệu ứng | Mở rộng hiệu ứng (đốt cháy, độc, giáp, hồi máu, miễn nhiễm...) | `[Dự kiến]` |
 | Âm thanh | Hiệu ứng âm thanh (Web Audio API) + nút Mute | `[Dự kiến]` |

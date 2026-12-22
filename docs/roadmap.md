@@ -3,8 +3,9 @@
 ## Mốc 1 — Ổn định nền tảng (Chuẩn bị cho v1.0 nội bộ)
 - [ ] Khởi tạo Git để quản lý phiên bản & tag release.
 - [ ] Dọn repo: xóa thư mục rỗng (`src/`, `tools/`) và file bản cũ (`index_ex.html`).
-- [ ] Sửa lỗi nhỏ: chặn phím tắt (`U`, `S`, `P`, `1–4`) khi `S.over === true` ở `js/ui/input.js`.
-- [ ] Vẽ lâu đài theo điểm cuối `WP[WP.length - 1]` ở `js/render/background.js`.
+- [x] Bỏ phím tắt, chuyển điều khiển thuần chuột & chặn thao tác khi `S.over === true` ở `js/ui/input.js`.
+- [x] Vẽ lâu đài theo điểm cuối `WP[WP.length - 1]` ở `js/render/background.js`.
+- [x] Cập nhật `README.md` gốc cho khớp giao diện mới (thuần chuột, 2 tab, font mới).
 - [ ] Thêm unit test cơ bản cho `core/path.js` và `logic/` bằng `node --test`.
 
 ## Mốc 2 — Release nội bộ v1.0 (Bản chơi hoàn chỉnh 1 màn)

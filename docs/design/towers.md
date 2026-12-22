@@ -3,7 +3,7 @@
 Ánh xạ code: `js/data/towers.js` (chỉ số), `js/logic/towers.js` (hành vi), `js/render/towerSprites.js` (hình ảnh).
 
 ## 1. Cấu trúc dữ liệu mỗi tháp
-- **Thông số chung:** `name`, `key` (phím tắt), `cost` (giá xây), `speed` (tốc độ đạn px/s), `muzzle` (khoảng cách nòng), `artillery` (đạn pháo hay đạn thẳng).
+- **Thông số chung:** `name`, `cost` (giá xây), `speed` (tốc độ đạn px/s), `muzzle` (khoảng cách nòng), `artillery` (đạn pháo hay đạn thẳng). *(Trường `key` trong code cũ hiện không còn dùng do game đã chuyển sang thuần chuột.)*
 - **4 cấp độ (`levels[0..3]`):** `dmg`, `range` (px), `rate` (giây/phát), kèm thuộc tính hiệu ứng (`splash`, `slow`, `slowT`, và sau này là `effects[]`).
 - **3 mốc nâng cấp (`upgrades[0..2]`):** `cost`, `name`, `desc`.
 

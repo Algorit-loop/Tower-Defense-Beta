@@ -3,7 +3,7 @@
 Ánh xạ code: `js/data/waves.js` và `js/logic/waves.js`.
 
 ## 1. Nguyên tắc vận hành đợt
-- Người chơi bấm gọi đợt (`Space` hoặc nút ▶) để bắt đầu; không thể gọi chồng khi đợt trước chưa xong.
+- Người chơi bấm nút **Bắt đầu / Gọi đợt** bên cột phải; không thể gọi chồng khi đợt trước chưa xong.
 - Quái thường/nhanh/giáp trong hàng đợi được **xáo trộn ngẫu nhiên**, riêng **Boss luôn đi sau cùng**.
 - Khi hàng đợi trống và không còn quái trên bản đồ → kết thúc đợt, cộng vàng thưởng (`waveBonus`).
 
