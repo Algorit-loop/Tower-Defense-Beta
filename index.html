@@ -6,37 +6,91 @@
 <title>Tower Defense</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Chakra+Petch:wght@600;700&family=Paytone+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
-  <header>
-    <div class="logo">🏰 TOWER DEFENSE</div>
-    <div class="chip gold"><span class="ic">💰</span><div><span class="lbl">Vàng</span><b id="gold">0</b></div></div>
-    <div class="chip life"><span class="ic">❤️</span><div><span class="lbl">Mạng</span><b id="lives">0</b></div></div>
-    <div class="chip"><span class="ic">🌊</span><div><span class="lbl">Đợt</span><b><span id="wave">0</span><span style="color:var(--muted);font-size:14px">/<span id="maxwave"></span></span></b></div></div>
-    <div id="preview"></div>
-    <div class="spacer"></div>
-    <button id="speed">⏩ x1</button>
-    <button id="pause">⏸ Tạm dừng</button>
-    <button id="next" class="primary">▶ Bắt đầu</button>
-  </header>
-
   <main>
     <div class="left">
-      <div id="stagewrap"><div id="stage">
-        <canvas id="c"></canvas>
-        <div id="toast"></div>
-        <div id="overlay"><h2 id="ot"></h2><div class="sub" id="os"></div><button class="primary" id="restart">Chơi lại</button></div>
-      </div></div>
-      <div class="hint"><kbd>1</kbd>–<kbd>4</kbd> chọn tháp · <kbd>Space</kbd> gọi đợt · <kbd>P</kbd> tạm dừng · <kbd>U</kbd> nâng cấp · <kbd>S</kbd> bán · <kbd>Esc</kbd>/chuột phải bỏ chọn</div>
+      <div id="stagewrap">
+        <div id="stage">
+          <canvas id="c"></canvas>
+
+          <!-- HUD đè góc trên trái bản đồ -->
+          <div class="map-hud">
+            <div class="hud-pill gold" title="Vàng hiện có">
+              <span class="ic">💰</span><b id="gold">0</b>
+            </div>
+            <div class="hud-pill life" id="lifechip" title="Máu thành (Mạng)">
+              <span class="ic">❤️</span><b id="lives">0</b>
+            </div>
+            <div class="hud-pill wave" title="Đợt hiện tại">
+              <span class="ic">🌊</span><b><span id="wave">0</span><span class="sub">/<span id="maxwave"></span></span></b>
+            </div>
+            <div class="hud-pill foes" id="foeschip" title="Số quái còn lại trong đợt">
+              <span class="ic">👾</span><b id="foes">0</b>
+            </div>
+          </div>
+
+          <!-- Điều khiển nhanh góc trên phải bản đồ -->
+          <div class="map-ctrl">
+            <button id="speed" class="map-btn" title="Đổi tốc độ x1 / x2 / x3">⏩ x1</button>
+            <button id="pause" class="map-btn" title="Tạm dừng / Tiếp tục">⏸</button>
+          </div>
+
+          <!-- Thông báo nhanh -->
+          <div id="toast"></div>
+
+          <!-- Màn hình Thắng / Thua -->
+          <div id="overlay">
+            <h2 id="ot"></h2>
+            <div class="sub" id="os"></div>
+            <button class="primary" id="restart">🔄 Chơi lại</button>
+          </div>
+        </div>
+      </div>
     </div>
+
     <aside>
-      <section class="box"><h3>Tháp phòng thủ</h3><div id="shop"></div></section>
-      <section class="box grow"><h3>Chi tiết</h3><div id="inspector"></div></section>
+      <!-- Khối điều khiển đợt & xem trước đợt kế tiếp -->
+      <section class="box wave-box">
+        <div class="wave-top">
+          <div id="preview"></div>
+          <button id="next" class="primary">▶ Bắt đầu</button>
+        </div>
+      </section>
+
+      <!-- Thanh chuyển 2 Tab -->
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="build" id="tab-build">🏗️ Xây tháp</button>
+        <button class="tab" data-tab="info" id="tab-info">📖 Thông tin</button>
+      </div>
+
+      <!-- Nội dung Tab 1: Mua tháp & Nâng cấp -->
+      <section class="box grow tab-pane on" id="pane-build">
+        <div id="build-content">
+          <div id="shop"></div>
+          <div id="inspector" hidden></div>
+        </div>
+      </section>
+
+      <!-- Nội dung Tab 2: Bách khoa Tháp (đủ 4 cấp) & Quái -->
+      <section class="box grow tab-pane" id="pane-info">
+        <div id="info-panel"></div>
+      </section>
     </aside>
   </main>
+
+  <!-- Màn hình chào toàn màn hình khi mới vào game -->
+  <div id="start-screen">
+    <div class="title-card">
+      <div class="badge">CHIẾN THUẬT THỦ THÀNH</div>
+      <h1>🏰 TOWER DEFENSE</h1>
+      <p>Xây dựng hệ thống tháp phòng thủ, nâng cấp sức mạnh và chặn đứng 30 đợt quái trước khi chúng tiến vào lâu đài.</p>
+      <button class="primary start-btn" id="play-btn">▶ Bắt đầu chơi</button>
+    </div>
+  </div>
 </div>
 
 <script type="module" src="js/main.js"></script>
