@@ -1,0 +1,51 @@
+# Bảng thuật ngữ chuẩn (Glossary)
+
+Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** để AI và dev hiểu chính xác vị trí cần sửa.
+
+---
+
+## 1. Màn hình & Giao diện (UI)
+
+| Thuật ngữ | Ý nghĩa | File liên quan |
+|---|---|---|
+| **Start Screen** | Màn hình chào toàn màn hình (`TOWER DEFENSE` + nút `Bắt đầu chơi`) | `index.html` (`#start-screen`) |
+| **Stage Select** | Màn hình chọn màn chơi (`Màn 01`, `Màn 02`, ...) | `js/ui/stageSelect.js` (`#stage-screen`) |
+| **Canvas / Stage** | Vùng bản đồ chơi game (cỏ, đường, cây/đá, tháp, quái, đạn) | `js/render/` (`#c`, `#stage`) |
+| **HUD** | Thanh thông tin nổi đè góc trên bản đồ (Màn, Vàng, Mạng, Đợt, Quái còn lại) | `js/ui/hud.js` (`.map-hud`) |
+| **Map Controls** | Cụm nút góc trên phải bản đồ (`Đổi màn`, `Tốc độ x1/x2/x3`, `Tạm dừng`) | `js/ui/hud.js` (`.map-ctrl`) |
+| **Wave Box** | Khung bên phải trên cùng: xem trước đợt kế tiếp + nút `Bắt đầu / Gọi đợt` | `js/ui/hud.js` (`#preview`, `#next`) |
+| **Build Tab** | Tab 1 bên phải (`Xây tháp`) — chứa Shop & Inspector | `index.html` (`#pane-build`) |
+| **Shop** | Danh sách thẻ tháp để chọn mua trong Build Tab | `js/ui/shop.js` (`#shop`) |
+| **Inspector** | Bảng quản lý tháp đã xây (chỉ số, ưu tiên mục tiêu, nâng cấp, bán) | `js/ui/inspector.js` (`#inspector`) |
+| **Info Tab** | Tab 2 bên phải (`Thông tin`) — bảng chỉ số 4 cấp tháp & danh sách quái | `js/ui/infoTab.js` (`#info-panel`) |
+| **Toast** | Thông báo ngắn hiện giữa phía trên bản đồ (vd: `Không đủ vàng!`) | `js/ui/hud.js` (`#toast`) |
+| **Game Over Overlay** | Màn hình thắng/thua kèm nút `Chơi lại` / `Chọn màn khác` | `js/ui/hud.js` (`#overlay`) |
+
+---
+
+## 2. Gameplay & Dữ liệu (Game Design)
+
+| Thuật ngữ | Ý nghĩa | File liên quan |
+|---|---|---|
+| **Stage** | Một màn chơi trọn vẹn (`baseHp`, `startGold`, `maxWave`, `waypoints`, `waveMod`) | `js/data/stages.js` |
+| **Base HP** | Máu thành / số mạng của màn chơi | `stage.baseHp` / `S.lives` |
+| **Path / Waypoints** | Đường đi của quái (mảng tọa độ `[cột, hàng]`) | `js/core/path.js` |
+| **Obstacles** | Cây / đá chắn (không xây tháp được), sinh theo `seed` | `stage.obstacles` |
+| **Wave** | Một đợt quái (số lượng, loại quái, nhịp sinh, thưởng dọn đợt) | `js/data/waves.js`, `js/logic/waves.js` |
+| **WaveMod** | Bộ hệ số độ khó của từng màn (`hpScale`, `speedScale`, `countScale`, ...) | `stage.waveMod` |
+| **Tower / Tier** | Loại tháp & cấp bậc nâng cấp (`Lv1 → Lv4`) | `js/data/towers.js`, `js/logic/towers.js` |
+| **Enemy / Boss** | Loại quái thường/nhanh/giáp dày/boss | `js/data/enemies.js` |
+| **Target Mode** | Chế độ ưu tiên mục tiêu (`first`, `strong`, `weak`, `close`) | `TARGET_MODES` trong `towers.js` |
+| **Lead Targeting** | Cơ chế ngắm đón đầu (đạn không tự đuổi theo quái) | `fire()` trong `js/logic/towers.js` |
+| **Splash (AoE)** | Sát thương nổ lan quanh điểm ngắm | `js/logic/combat.js` |
+| **Status Effect** | Hiệu ứng trạng thái (`slow`, sau này: `dot`, `stun`, `armor`) | `js/logic/combat.js` |
+| **FX / Sprite** | Hình vẽ thực thể (tháp/quái) & hiệu ứng hình ảnh (hạt nổ, chữ bay) | `js/render/`, `js/logic/effects.js` |
+
+---
+
+## 3. Ví dụ cách prompt ngắn gọn, chính xác
+- *"Ở **HUD**, đổi icon mạng và thu nhỏ padding."*
+- *"Trong **Inspector**, thêm dòng hiển thị tổng tiền đã đầu tư."*
+- *"Thêm **Stage** số 3 độ khó **Khó**, **WaveMod** tăng `speedScale` lên `1.2`."*
+- *"Trong **Info Tab**, thêm cột DPS cho bảng **Tower**."*
+- *"Đổi **FX** nổ của Đại bác cho đậm hơn."*

@@ -15,8 +15,8 @@
 - [ ] Deploy lên web nội bộ (Nginx / GitHub Pages) kèm hiển thị số phiên bản.
 
 ## Mốc 3 — Hệ thống nhiều màn & Hiệu ứng (v1.1+)
-- [ ] Refactor `map.js` → `stages.js` và `path.js` hỗ trợ `loadMap(stage)`.
-- [ ] Thêm màn hình chọn màn (Stage Select) với máu thành, vàng đầu và số đợt riêng từng màn.
+- [x] Refactor `map.js` → `stages.js` và `path.js` hỗ trợ `loadMap(stage)`.
+- [x] Thêm màn hình chọn màn (Stage Select) với 2 màn BETA (Thường & Khó), máu thành, vàng đầu và độ khó riêng.
 - [ ] Tách `logic/statusEffects.js` để hỗ trợ thêm hiệu ứng (`dot`, `stun`, `armor`, `immune`).
 - [ ] Thêm 1–2 loại tháp mới và 1–2 loại quái có kỹ năng riêng.
 
