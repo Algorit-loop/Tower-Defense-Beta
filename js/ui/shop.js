@@ -1,4 +1,4 @@
-// Tab 1 (Xây tháp): danh sách tháp để mua (chỉ dùng chuột).
+// Build Panel (Xây tháp): danh sách tháp để mua (chỉ dùng chuột).
 
 import { S } from '../core/state.js';
 import { TOWERS } from '../data/towers.js';

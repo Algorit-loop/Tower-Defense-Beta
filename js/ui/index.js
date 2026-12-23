@@ -1,4 +1,4 @@
-// Điểm vào của tầng UI: khởi tạo màn chọn màn, 2 tab và cập nhật mỗi khung hình.
+// Điểm vào của tầng UI: khởi tạo Intro, Home, Cẩm nang, Chọn màn và cập nhật mỗi khung hình.
 
 import { on } from '../core/events.js';
 import { makeIcons } from '../render/icons.js';

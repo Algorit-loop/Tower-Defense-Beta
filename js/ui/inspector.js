@@ -1,4 +1,4 @@
-// Khung quản lý tháp đã xây (hiện trong Tab 1 khi bấm chọn một tháp trên bản đồ).
+// Khung quản lý tháp đã xây (hiện trong Build Panel khi bấm chọn một tháp trên bản đồ).
 
 import { S } from '../core/state.js';
 import { TOWERS, TARGET_MODES } from '../data/towers.js';

@@ -1,4 +1,4 @@
-// Nhập liệu hoàn toàn bằng chuột: bản đồ, nút điều khiển, chuyển tab, chọn màn.
+// Nhập liệu hoàn toàn bằng chuột: bản đồ, nút điều khiển, chọn màn.
 
 import { TILE, W } from '../config.js';
 import { S } from '../core/state.js';
@@ -14,24 +14,10 @@ function cellFromEvent(canvas, ev) {
   return { c: Math.floor((ev.clientX - r.left) * k / TILE), r: Math.floor((ev.clientY - r.top) * k / TILE) };
 }
 
-export function switchTab(name) {
-  $('tab-build').classList.toggle('on', name === 'build');
-  $('tab-info').classList.toggle('on', name === 'info');
-  $('pane-build').classList.toggle('on', name === 'build');
-  $('pane-info').classList.toggle('on', name === 'info');
-}
-
 export function bindInput(canvas) {
   // Mở màn hình chọn màn khi đang chơi hoặc sau khi thắng/thua
   $('open-stages').onclick = () => openStageSelect(true);
   $('over-stages').onclick = () => openStageSelect(false);
-
-  // Chuyển 2 tab bên phải
-  $('tab-build').onclick = () => {
-    switchTab('build');
-    if (S.selTower) clearSelection();
-  };
-  $('tab-info').onclick = () => switchTab('info');
 
   // Tương tác chuột trên bản đồ
   canvas.addEventListener('mousemove', ev => { S.hover = cellFromEvent(canvas, ev); });
@@ -41,11 +27,9 @@ export function bindInput(canvas) {
     const { c, r } = cellFromEvent(canvas, ev), t = towerAt(c, r);
     if (S.selType && !t) {
       placeTower(c, r);
-      switchTab('build');
       return;
     }
     selectTower(t);
-    if (t) switchTab('build');
   });
   canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); clearSelection(); });
 

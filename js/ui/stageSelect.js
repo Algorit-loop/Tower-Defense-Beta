@@ -1,4 +1,4 @@
-// Màn hình Chọn màn chơi (hiện sau màn hình chào hoặc khi bấm nút Đổi màn).
+// Màn hình Chọn màn chơi (mở từ Home hoặc khi bấm nút Đổi màn).
 
 import { STAGES, TOTAL_PLANNED_STAGES } from '../data/stages.js';
 import { selectStage } from '../logic/game.js';

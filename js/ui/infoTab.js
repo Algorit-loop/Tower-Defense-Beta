@@ -1,4 +1,4 @@
-// Tab 2 (Thông tin): Bách khoa toàn thư về tất cả các Tháp (đủ 4 cấp) và Quái vật.
+// Popup Cẩm nang ở màn hình Home: 2 tab riêng biệt cho Tháp (đủ 4 cấp) và Quái vật.
 
 import { TOWERS } from '../data/towers.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -18,12 +18,8 @@ function levelEffect(l) {
   return '—';
 }
 
-export function renderInfoTab() {
-  const el = $('info-panel');
-  if (!el) return;
-
-  // 1. Bảng thông tin đầy đủ 4 cấp cho từng loại Tháp
-  let towerHtml = `<div class="info-sec"><h4>🏰 Tháp phòng thủ (4 cấp)</h4>`;
+function renderTowers() {
+  let html = '';
   for (const [id, d] of Object.entries(TOWERS)) {
     const rows = d.levels.map((l, idx) => {
       const cost = idx === 0 ? d.cost : d.upgrades[idx - 1].cost;
@@ -38,7 +34,7 @@ export function renderInfoTab() {
       </tr>`;
     }).join('');
 
-    towerHtml += `<div class="ref-card">
+    html += `<div class="ref-card">
       <div class="ref-head">
         <img src="${ICONS[id].toDataURL()}" alt="${d.name}">
         <div>
@@ -52,12 +48,13 @@ export function renderInfoTab() {
       </table>
     </div>`;
   }
-  towerHtml += `</div>`;
+  return html;
+}
 
-  // 2. Danh sách Quái vật
-  let enemyHtml = `<div class="info-sec"><h4>👾 Quái vật</h4>`;
+function renderEnemies() {
+  let html = '';
   for (const [id, e] of Object.entries(ENEMIES)) {
-    enemyHtml += `<div class="enemy-row">
+    html += `<div class="enemy-row">
       <div class="enemy-dot" style="background:radial-gradient(circle at 35% 30%, ${e.hi}, ${e.mid} 55%, ${e.lo})"></div>
       <div>
         <div class="top">
@@ -73,7 +70,30 @@ export function renderInfoTab() {
       </div>
     </div>`;
   }
-  enemyHtml += `</div>`;
+  return html;
+}
 
-  el.innerHTML = towerHtml + enemyHtml;
+export function switchGuideTab(name) {
+  const isTowers = name === 'towers';
+  const tBtn = $('guide-tab-towers');
+  const eBtn = $('guide-tab-enemies');
+  const tPane = $('guide-towers');
+  const ePane = $('guide-enemies');
+
+  if (tBtn) { tBtn.classList.toggle('on', isTowers); tBtn.setAttribute('aria-selected', String(isTowers)); }
+  if (eBtn) { eBtn.classList.toggle('on', !isTowers); eBtn.setAttribute('aria-selected', String(!isTowers)); }
+  if (tPane) tPane.classList.toggle('on', isTowers);
+  if (ePane) ePane.classList.toggle('on', !isTowers);
+}
+
+export function renderInfoTab() {
+  const tPane = $('guide-towers');
+  const ePane = $('guide-enemies');
+  if (tPane) tPane.innerHTML = renderTowers();
+  if (ePane) ePane.innerHTML = renderEnemies();
+
+  const tBtn = $('guide-tab-towers');
+  const eBtn = $('guide-tab-enemies');
+  if (tBtn) tBtn.onclick = () => switchGuideTab('towers');
+  if (eBtn) eBtn.onclick = () => switchGuideTab('enemies');
 }

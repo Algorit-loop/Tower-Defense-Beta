@@ -1,4 +1,4 @@
-// Màn hình Home (hiện sau Intro Animation) và popup Cài đặt.
+// Màn hình Home (hiện sau Intro Animation), popup Cẩm nang và popup Cài đặt.
 
 import { on } from '../core/events.js';
 import { openStageSelect } from './stageSelect.js';
@@ -19,6 +19,16 @@ export function closeHome() {
   home.classList.remove('entered');
 }
 
+export function openGuide() {
+  const modal = $('guide-modal');
+  if (modal) modal.classList.remove('hide');
+}
+
+export function closeGuide() {
+  const modal = $('guide-modal');
+  if (modal) modal.classList.add('hide');
+}
+
 export function openSettings() {
   const modal = $('settings-modal');
   if (modal) modal.classList.remove('hide');
@@ -31,6 +41,9 @@ export function closeSettings() {
 
 export function initHome() {
   const playBtn = $('play-btn');
+  const guideBtn = $('guide-btn');
+  const guideModal = $('guide-modal');
+  const closeGuideBtn = $('close-guide');
   const settingsBtn = $('settings-btn');
   const settingsModal = $('settings-modal');
   const closeSettingsBtn = $('close-settings');
@@ -38,6 +51,14 @@ export function initHome() {
   // Mở màn Chọn màn chơi đè lên Home (Home chỉ đóng khi người chơi thực sự chọn màn)
   if (playBtn) playBtn.onclick = () => openStageSelect(false);
   on('stagechange', closeHome);
+
+  if (guideBtn) guideBtn.onclick = openGuide;
+  if (closeGuideBtn) closeGuideBtn.onclick = closeGuide;
+  if (guideModal) {
+    guideModal.onclick = ev => {
+      if (ev.target === guideModal) closeGuide();
+    };
+  }
 
   if (settingsBtn) settingsBtn.onclick = openSettings;
   if (closeSettingsBtn) closeSettingsBtn.onclick = closeSettings;
