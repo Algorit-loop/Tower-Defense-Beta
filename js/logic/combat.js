@@ -7,14 +7,19 @@ import { posAt, totalLen } from '../core/path.js';
 import { ENEMIES } from '../data/enemies.js';
 import { floatText, puff, ring } from './effects.js';
 
-export function dealDamage(e, dmg, slow, slowT) {
+export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#fff') {
   if (e.dead) return;
   e.hp -= dmg; e.flash = .12;
-  floatText(e.x + (Math.random() - .5) * 10, e.y - e.r - 6, Math.round(dmg), '#fff');
+  floatText(e.x + (Math.random() - .5) * 10, e.y - e.r - 6, Math.round(dmg), textColor);
   if (slow) {
     // hiệu ứng chậm không cộng dồn: lấy mức mạnh nhất, thời gian dài nhất
     e.slowF = Math.min(e.slowT > 0 ? e.slowF : 1, slow);
     e.slowT = Math.max(e.slowT, slowT);
+  }
+  if (burnDps && burnT) {
+    // hiệu ứng bỏng không cộng dồn: lấy DPS mạnh nhất & làm mới thời gian dài nhất
+    e.burnDps = Math.max(e.burnT > 0 ? e.burnDps : 0, burnDps);
+    e.burnT = Math.max(e.burnT, burnT);
   }
   if (e.hp <= 0) {
     e.dead = true; S.gold += e.reward; S.kills++;
@@ -52,6 +57,16 @@ export function updateEnemies(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
+    if (e.burnT > 0) {
+      e.burnT -= dt;
+      e.burnTick += dt;
+      if (e.burnTick >= 0.5) {
+        e.burnTick -= 0.5;
+        dealDamage(e, e.burnDps * 0.5, 0, 0, 0, 0, '#fb923c');
+        if (e.dead) continue;
+      }
+      if (e.burnT <= 0) { e.burnDps = 0; e.burnTick = 0; }
+    }
     e.flash = Math.max(0, e.flash - dt);
     e.d += e.speed * e.slowF * dt;
     const p = posAt(e.d), q = posAt(e.d + 2);
@@ -100,6 +115,21 @@ export function updateProjectiles(dt) {
       continue;
     }
 
+    // Luồng xuyên mục tiêu (vd: Phun lửa): gây sát thương mọi quái cắt qua dọc đường bay.
+    if (s.pierce) {
+      for (const e of S.enemies) {
+        if (e.dead || s.hitIds.has(e.id)) continue;
+        if (segCircle(s.x, s.y, nx, ny, e.x, e.y, e.r + 7) >= 0) {
+          s.hitIds.add(e.id);
+          dealDamage(e, s.dmg, s.slow, s.slowT, s.burnDps, s.burnT);
+          if (s.type === 'flamethrower') puff(e.x, e.y, '#fb923c', 2);
+        }
+      }
+      if (s.travelled >= s.maxDist) s.done = true;
+      else { s.x = nx; s.y = ny; }
+      continue;
+    }
+
     // Đạn thường: trúng con quái đầu tiên mà đường bay cắt qua.
     let hit = null, hu = 2;
     for (const e of S.enemies) {
@@ -108,7 +138,7 @@ export function updateProjectiles(dt) {
       if (u >= 0 && u < hu) { hu = u; hit = e; }
     }
     if (hit) {
-      dealDamage(hit, s.dmg, s.slow, s.slowT);
+      dealDamage(hit, s.dmg, s.slow, s.slowT, s.burnDps, s.burnT);
       if (s.type === 'frost') puff(hit.x, hit.y, '#aeeaff', 5);
       s.done = true;
     } else if (s.travelled >= s.maxDist) s.done = true;   // bay quá xa -> biến mất

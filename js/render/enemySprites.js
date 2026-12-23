@@ -112,6 +112,16 @@ export function drawEnemy(c, e, t) {
     c.setLineDash([]);
   }
 
+  // hiệu ứng đang bị thiêu đốt (Phun lửa)
+  if (e.burnT > 0) {
+    const fl = 0.65 + 0.35 * Math.sin(t * 16 + e.phase);
+    c.strokeStyle = `rgba(251, 146, 60, ${(0.75 * fl).toFixed(3)})`;
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 0, r + 2.5, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#fde047';
+    c.beginPath(); c.arc(Math.sin(t * 9 + e.phase) * r * .5, -r - 2 - fl * 3, 2.4, 0, Math.PI * 2); c.fill();
+  }
+
   // chớp trắng khi trúng đạn
   if (e.flash > 0) {
     c.fillStyle = `rgba(255, 255, 255, ${Math.min(.82, e.flash * 4.5)})`;

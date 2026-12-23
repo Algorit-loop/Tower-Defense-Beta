@@ -132,6 +132,16 @@ export function draw() {
       ctx.strokeStyle = g; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.restore();
+    } else if (s.type === 'flamethrower') {
+      const p = Math.min(1, s.travelled / s.maxDist);
+      const rad = 6.5 + p * 9.5;
+      const a = 1 - p * 0.72;
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad);
+      g.addColorStop(0, `rgba(254, 249, 195, ${a.toFixed(3)})`);
+      g.addColorStop(.45, `rgba(251, 146, 60, ${(a * .85).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI * 2); ctx.fill();
     } else {
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9.5);
       g.addColorStop(0, '#ffffff');

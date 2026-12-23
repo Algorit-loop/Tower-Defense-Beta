@@ -7,6 +7,7 @@ import { ICONS } from '../render/icons.js';
 import { $ } from './dom.js';
 
 function effectPill(l) {
+  if (l.burnDps) return `<span class="qpill hi">🔥 Đốt ${l.burnDps}/s</span>`;
   if (l.slow) return `<span class="qpill hi">❄️ Chậm ${Math.round((1 - l.slow) * 100)}%</span>`;
   if (l.splash) return `<span class="qpill hi">💥 Nổ lan ${l.splash}</span>`;
   if (l.range >= 250) return `<span class="qpill hi">🎯 Tầm xa</span>`;

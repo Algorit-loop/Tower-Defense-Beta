@@ -154,6 +154,37 @@ export function drawTower(c, type, x, y, lvl, ang, recoil, t, alpha) {
     c.fillStyle = b;
     c.beginPath(); c.arc(0, 0, 10.5, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#e9d5ff'; c.lineWidth = 1; c.stroke();
+  } else if (type === 'flamethrower') {
+    c.rotate(ang);
+    c.translate(-recoil * 2.5, 0);
+    // bình nhiên liệu đôi phía sau
+    c.fillStyle = '#b91c1c';
+    c.beginPath(); c.roundRect(-14, -10.5, 11, 7.5, 3); c.fill();
+    c.beginPath(); c.roundRect(-14, 3, 11, 7.5, 3); c.fill();
+    c.strokeStyle = '#fbbf24'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(-9, -10.5); c.lineTo(-9, -3); c.moveTo(-9, 3); c.lineTo(-9, 10.5); c.stroke();
+    // ống phun thép chịu nhiệt
+    const barrel = c.createLinearGradient(0, -6, 0, 6);
+    barrel.addColorStop(0, '#94a3b8'); barrel.addColorStop(.5, '#334155'); barrel.addColorStop(1, '#1e293b');
+    c.fillStyle = barrel;
+    c.beginPath(); c.roundRect(-4, -5.5, 25, 11, 3); c.fill();
+    // miệng phun loe + lưới tản nhiệt
+    c.fillStyle = lvl >= 3 ? '#f59e0b' : '#b45309';
+    c.fillRect(9, -6.2, 4, 12.4);
+    c.fillStyle = '#475569';
+    c.beginPath(); c.moveTo(19, -5); c.lineTo(25, -7.5); c.lineTo(25, 7.5); c.lineTo(19, 5); c.closePath(); c.fill();
+    // ngọn lửa mồi nhấp nháy ở đầu nòng
+    const fl = 0.75 + Math.sin(t * 14) * 0.25;
+    const fg = c.createRadialGradient(27, 0, 1, 27, 0, 6.5 * fl);
+    fg.addColorStop(0, '#fef08a'); fg.addColorStop(.5, '#f97316'); fg.addColorStop(1, 'rgba(239,68,68,0)');
+    c.fillStyle = fg;
+    c.beginPath(); c.arc(27, 0, 6.5 * fl, 0, Math.PI * 2); c.fill();
+    // lõi lò đốt trung tâm
+    const core = c.createRadialGradient(-2, -2, 1, 0, 0, 9);
+    core.addColorStop(0, '#fde047'); core.addColorStop(.55, '#ea580c'); core.addColorStop(1, '#7c2d12');
+    c.fillStyle = core;
+    c.beginPath(); c.arc(0, 0, 8.5, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#fed7aa'; c.lineWidth = 1; c.stroke();
   }
 
   c.restore();

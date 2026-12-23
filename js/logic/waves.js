@@ -26,6 +26,7 @@ function spawn(type) {
     id: nextId(), type, hp, max: hp, speed, r: E.r, reward, cost: E.cost,
     d: 0,                          // quãng đường đã đi dọc đường
     slowT: 0, slowF: 1,            // thời gian còn bị chậm / hệ số tốc độ
+    burnT: 0, burnDps: 0, burnTick: 0, // hiệu ứng bỏng (sát thương theo thời gian)
     heal: E.heal || null, healAmt, healCd: E.heal ? E.heal.interval * 0.6 : 0,
     x: WP[0].x, y: WP[0].y, dx: 1, dy: 0,   // vị trí & hướng nhìn
     flash: 0, phase: Math.random() * 6,     // chỉ để vẽ

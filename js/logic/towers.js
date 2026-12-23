@@ -98,12 +98,20 @@ function fire(t, lv, target) {
     const p = posAt(target.d + target.speed * target.slowF * tt);
     ax = p.x; ay = p.y;
   }
-  const dist = Math.hypot(ax - t.x, ay - t.y) || 1, ux = (ax - t.x) / dist, uy = (ay - t.y) / dist;
-  t.angle = Math.atan2(uy, ux); t.recoil = 1;
+  const dist = Math.hypot(ax - t.x, ay - t.y) || 1;
+  let ang = Math.atan2(ay - t.y, ax - t.x);
+  t.angle = ang; t.recoil = 1;
+  if (t.type === 'flamethrower') ang += (Math.random() - .5) * 0.14;
+  const ux = Math.cos(ang), uy = Math.sin(ang);
   S.shots.push({
-    type: t.type, artillery: !!def.artillery, x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang: t.angle,
+    type: t.type, artillery: !!def.artillery, pierce: !!def.pierce,
+    hitIds: def.pierce ? new Set() : null,
+    x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang,
     dmg: lv.dmg, splash: lv.splash || 0, slow: lv.slow || 0, slowT: lv.slowT || 0,
-    travelled: 0, aimDist: dist, maxDist: lv.range * 1.25 + 40, ox: t.x, oy: t.y,
+    burnDps: lv.burnDps || 0, burnT: lv.burnT || 0,
+    travelled: 0, aimDist: dist,
+    maxDist: def.pierce ? lv.range + 12 : lv.range * 1.25 + 40,
+    ox: t.x, oy: t.y,
   });
 }
 

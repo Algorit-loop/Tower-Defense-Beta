@@ -6,6 +6,7 @@ import { ICONS } from '../render/icons.js';
 import { $ } from './dom.js';
 
 function levelEffect(l) {
+  if (l.burnDps) return `Đốt ${l.burnDps}/s (${l.burnT}s)`;
   if (l.slow) return `Chậm ${Math.round((1 - l.slow) * 100)}% (${l.slowT}s)`;
   if (l.splash) return `Nổ ${l.splash}`;
   return '—';

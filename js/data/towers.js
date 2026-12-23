@@ -1,18 +1,22 @@
-// Dữ liệu tháp. Thêm tháp mới: thêm một mục ở đây + vẽ sprite trong js/render/towerSprites.js
-// (+ phím tắt `key`). Logic bắn, nâng cấp, UI tự đọc dữ liệu này.
+// Dữ liệu tháp gốc (Base). Bản vá cân bằng theo mùa được áp dụng tự động qua applyBalance().
+// Thêm tháp mới: thêm một mục ở BASE_TOWERS + vẽ sprite trong js/render/towerSprites.js.
 //
 //   cost       giá xây
 //   speed      tốc độ đạn (px/giây)
 //   muzzle     đạn xuất hiện cách tâm tháp bao xa (px)
 //   artillery  true = đạn rơi xuống điểm ngắm rồi nổ (không va chạm giữa đường)
+//   pierce     true = đạn/luồng xuyên qua nhiều quái trên đường bay
 //   levels[i]  chỉ số cấp i+1:
 //       dmg, range (px), rate (giây giữa 2 phát),
-//       splash (bán kính nổ), slow (hệ số tốc độ còn lại, 0.5 = chậm 50%), slowT (giây)
+//       splash (bán kính nổ), slow (hệ số tốc độ còn lại), slowT (giây),
+//       burnDps (sát thương đốt/giây), burnT (thời gian đốt, giây)
 //   upgrades[i]  nâng từ cấp i+1 lên i+2: cost, name, desc
 
-export const TOWERS = {
+import { applyBalance } from './balance/index.js';
+
+export const BASE_TOWERS = {
   arrow: {
-    name: 'Cung thủ', key: '1', cost: 50, speed: 560, muzzle: 22,
+    name: 'Cung thủ', cost: 50, speed: 560, muzzle: 22,
     desc: 'Bắn nhanh, giá rẻ. Tốt cho mọi giai đoạn.',
     levels: [
       { dmg: 12, range: 130, rate: .45 },
@@ -27,7 +31,7 @@ export const TOWERS = {
     ],
   },
   cannon: {
-    name: 'Đại bác', key: '2', cost: 100, speed: 300, muzzle: 22, artillery: true,
+    name: 'Đại bác', cost: 100, speed: 300, muzzle: 22, artillery: true,
     desc: 'Đạn nổ gây sát thương lan. Đạn bay chậm, quái chạy nhanh có thể né.',
     levels: [
       { dmg: 34, range: 105, rate: 1.3,  splash: 55 },
@@ -42,7 +46,7 @@ export const TOWERS = {
     ],
   },
   frost: {
-    name: 'Tháp Băng', key: '3', cost: 75, speed: 420, muzzle: 0,
+    name: 'Tháp Băng', cost: 75, speed: 420, muzzle: 0,
     desc: 'Làm chậm kẻ địch trúng đạn. Sát thương thấp nhưng cực hữu ích.',
     levels: [
       { dmg: 5,  range: 110, rate: .8,  slow: .55, slowT: 1.6 },
@@ -57,7 +61,7 @@ export const TOWERS = {
     ],
   },
   sniper: {
-    name: 'Bắn tỉa', key: '4', cost: 150, speed: 1000, muzzle: 38,
+    name: 'Bắn tỉa', cost: 150, speed: 1000, muzzle: 38,
     desc: 'Tầm cực xa, một phát rất đau. Bắn chậm.',
     levels: [
       { dmg: 100, range: 270, rate: 2.2 },
@@ -71,7 +75,24 @@ export const TOWERS = {
       { cost: 260, name: 'Xạ thủ huyền thoại',   desc: 'Tầm bắn gần như cả bản đồ, sát thương khủng.' },
     ],
   },
+  flamethrower: {
+    name: 'Phun lửa', cost: 120, speed: 360, muzzle: 22, pierce: true,
+    desc: 'Phun luồng lửa tầm ngắn xuyên nhiều quái và gây bỏng theo thời gian.',
+    levels: [
+      { dmg: 7,  range: 95,  rate: .22, burnDps: 8,  burnT: 2.5 },
+      { dmg: 10, range: 100, rate: .20, burnDps: 13, burnT: 3.0 },
+      { dmg: 14, range: 108, rate: .18, burnDps: 20, burnT: 3.5 },
+      { dmg: 20, range: 118, rate: .16, burnDps: 30, burnT: 4.0 },
+    ],
+    upgrades: [
+      { cost: 90,  name: 'Nhiên liệu đặc',  desc: 'Tăng sát thương lửa và thiêu đốt lâu hơn.' },
+      { cost: 145, name: 'Đầu phun áp suất', desc: 'Luồng lửa vươn xa hơn, đốt cháy cực gắt.' },
+      { cost: 220, name: 'Lò hỏa ngục',     desc: 'Biển lửa thiêu rụi mọi nhóm quái áp sát.' },
+    ],
+  },
 };
+
+export const TOWERS = applyBalance('towers', BASE_TOWERS);
 
 // Các chế độ chọn mục tiêu: [id, nhãn hiển thị]
 export const TARGET_MODES = [['first', 'Đầu'], ['strong', 'Mạnh'], ['weak', 'Yếu'], ['close', 'Gần']];
