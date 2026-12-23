@@ -14,3 +14,7 @@ export const SELL_RATIO = 0.7;     // bán tháp nhận lại bao nhiêu % vốn
 
 export const STEP = 1 / 60;        // bước thời gian cố định của logic (giây)
 export const MAX_SPEED = 3;        // x1, x2, x3
+
+// Mùa cân bằng đang kích hoạt ('s1' = chỉ số gốc, 's2' = bản vá mùa 2).
+// Đổi về 's1' để quay lại toàn bộ chỉ số gốc mà không ảnh hưởng tháp/tính năng mới.
+export const ACTIVE_SEASON = 's2';
