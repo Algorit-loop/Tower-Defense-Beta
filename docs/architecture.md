@@ -17,13 +17,14 @@ js/
 ├── main.js                # Điểm vào, vòng lặp requestAnimationFrame
 ├── config.js              # Hằng số kỹ thuật (TILE, COLS, ROWS, STEP, SELL_RATIO...)
 ├── data/                  # <-- Ánh xạ 1-1 với docs/design/
+│   ├── balance/           # Bản vá cân bằng theo mùa (s1.js, s2.js, index.js)
 │   ├── stages.js          # [Mở rộng từ map.js] Danh sách màn (map, baseHp, startGold, waves)
 │   ├── waves.js           # Công thức / bộ đợt quái
 │   ├── towers.js          # Định nghĩa tháp, cấp độ, hiệu ứng
 │   └── enemies.js         # Định nghĩa quái, chỉ số, kỹ năng
 ├── core/
-│   ├── state.js           # State `S` (lưu thêm `stageId` khi có nhiều màn)
-│   ├── path.js            # [Cần sửa thành hàm buildPath(stage)] thay vì tính 1 lần lúc load
+│   ├── state.js           # State `S` (lưu `stageId`, `stage`, tài nguyên, thực thể)
+│   ├── path.js            # Hình học đường đi & chướng ngại (`loadMap(stage)`)
 │   ├── events.js          # Event bus nhẹ
 │   └── storage.js         # [Dự kiến] Lưu tiến trình / điểm cao vào localStorage
 ├── logic/
@@ -39,6 +40,6 @@ js/
     └── random.js          # PRNG có seed (mulberry32)
 ```
 
-## 3. Điểm cần refactor nhẹ khi lên "Nhiều màn chơi"
-1. **`core/path.js`:** Hiện đang tính `WP`, `pathCells`, `blocked` 1 lần duy nhất lúc nạp file. Cần chuyển sang hàm `loadMap(stage)` để tính lại mỗi khi người chơi chọn màn khác.
-2. **`render/background.js`:** Gọi lại `buildBackground()` khi đổi màn *(lâu đài đã tự đặt theo `WP[WP.length - 1]`)*.
+## 3. Ghi chú kỹ thuật
+1. **Đổi màn động:** `selectStage(stageId)` trong `logic/game.js` gọi `loadMap(stage)` (`core/path.js`), `resetState()`, rồi phát `emit('stagechange')` để `render/renderer.js` dựng lại nền `buildBackground()`.
+2. **Cân bằng theo mùa:** `js/data/balance/` áp dụng bản vá của `ACTIVE_SEASON` (`js/config.js`) lên dữ liệu gốc (`BASE_TOWERS`, `BASE_ENEMIES`) ngay khi nạp module, giữ nguyên luồng phụ thuộc 1 chiều.

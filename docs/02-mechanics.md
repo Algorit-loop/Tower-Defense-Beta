@@ -22,7 +22,7 @@
 | Hiệu ứng | ID | Cơ chế | Quy tắc chồng (Stacking) | Trạng thái |
 |---|---|---|---|---|
 | Làm chậm | `slow` | Giảm tốc độ di chuyển còn `speed * slowF` trong `slowT` giây | Không cộng dồn: lấy mức chậm mạnh nhất & thời gian dài nhất | `[Đã có]` |
-| Đốt cháy / Độc | `dot` | Gây sát thương theo thời gian (mỗi giây) | Làm mới thời gian hoặc cộng dồn theo loại | `[Dự kiến]` |
+| Đốt cháy (`burn`) | `dot` | Gây sát thương theo thời gian mỗi `0.5s` theo `burnDps` trong `burnT` giây | Không cộng dồn: lấy DPS mạnh nhất & làm mới thời gian dài nhất | `[Đã có]` |
 | Choáng | `stun` | Dừng di chuyển hoàn toàn trong thời gian ngắn | Không cộng dồn (có cooldown kháng choáng) | `[Dự kiến]` |
 | Giáp / Kháng | `armor` | Giảm sát thương nhận vào theo số cố định hoặc % | Thuộc tính nội tại của quái | `[Dự kiến]` |
 

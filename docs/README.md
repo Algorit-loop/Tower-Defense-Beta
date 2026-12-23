@@ -8,7 +8,7 @@ Thư mục này là **nguồn tài liệu chuẩn (Modular GDD & Tech Docs)** c�
 |---|---|---|
 | [01-overview.md](./01-overview.md) | Tầm nhìn, mục tiêu, phạm vi nền tảng & yêu cầu | — |
 | [02-mechanics.md](./02-mechanics.md) | Vòng lặp gameplay, chiến đấu, kinh tế, hiệu ứng trạng thái | `js/logic/`, `js/config.js` |
-| [design/stages.md](./design/stages.md) | Màn chơi & bản đồ (đường đi, máu thành, vàng đầu, chướng ngại) | `js/data/map.js` *(→ `stages.js`)* |
+| [design/stages.md](./design/stages.md) | Màn chơi & bản đồ (đường đi, máu thành, vàng đầu, chướng ngại) | `js/data/stages.js` |
 | [design/waves.md](./design/waves.md) | Cấu trúc đợt quái, công thức tăng độ khó, thưởng đợt | `js/data/waves.js` |
 | [design/towers.md](./design/towers.md) | Danh mục tháp, chỉ số theo cấp, nâng cấp, hiệu ứng riêng | `js/data/towers.js` |
 | [design/enemies.md](./design/enemies.md) | Danh mục quái, chỉ số, thưởng, kỹ năng/hiệu ứng riêng | `js/data/enemies.js` |

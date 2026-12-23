@@ -10,10 +10,11 @@
 | Nhóm | Tính năng | Trạng thái |
 |---|---|---|
 | Cốt lõi | Xây, nâng cấp (4 cấp), bán tháp, chọn ưu tiên mục tiêu | `[Đã có]` |
-| Chiến đấu | Đạn ngắm đón đầu, va chạm thật, nổ lan, làm chậm | `[Đã có]` |
+| Chiến đấu | Đạn ngắm đón đầu, va chạm thật, nổ lan, làm chậm, luồng xuyên & đốt cháy | `[Đã có]` |
 | Điều khiển | Thuần chuột: Intro → Home (`Bắt đầu chơi`, `Cẩm nang` 2 tab Tháp/Quái, `Cài đặt`), tạm dừng, tua `x1/x2/x3`, xem trước đợt | `[Đã có]` |
-| Màn chơi | Nhiều màn (Stage Select), mỗi màn có map / máu thành / số wave riêng | `[Dự kiến]` |
-| Hiệu ứng | Mở rộng hiệu ứng (đốt cháy, độc, giáp, hồi máu, miễn nhiễm...) | `[Dự kiến]` |
+| Màn chơi | Nhiều màn (Stage Select — 2 màn BETA), mỗi màn có map / máu thành / số wave riêng | `[Đã có]` |
+| Cân bằng | Bản vá cân bằng theo mùa (`Base Data + Season Patch`) dễ chuyển đổi / rollback | `[Đã có]` |
+| Hiệu ứng | Mở rộng thêm hiệu ứng (độc, choáng, giáp, miễn nhiễm...) | `[Dự kiến]` |
 | Âm thanh | Hiệu ứng âm thanh (Web Audio API) + nút Mute | `[Dự kiến]` |
 | Tiến trình | Lưu màn đã mở khóa & kỷ lục (`localStorage`) | `[Dự kiến]` |
 

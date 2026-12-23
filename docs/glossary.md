@@ -35,12 +35,13 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 | **Obstacles** | Cây / đá chắn (không xây tháp được), sinh theo `seed` | `stage.obstacles` |
 | **Wave** | Một đợt quái (số lượng, loại quái, nhịp sinh, thưởng dọn đợt) | `js/data/waves.js`, `js/logic/waves.js` |
 | **WaveMod** | Bộ hệ số độ khó của từng màn (`hpScale`, `speedScale`, `countScale`, ...) | `stage.waveMod` |
+| **Season / Balance Patch** | Bản vá cân bằng theo mùa (ghi đè lên dữ liệu gốc, dễ rollback qua `ACTIVE_SEASON`) | `js/data/balance/`, `js/config.js` |
 | **Tower / Tier** | Loại tháp & cấp bậc nâng cấp (`Lv1 → Lv4`) | `js/data/towers.js`, `js/logic/towers.js` |
-| **Enemy / Boss** | Loại quái thường/nhanh/giáp dày/boss | `js/data/enemies.js` |
+| **Enemy / Boss** | Loại quái (`normal`, `fast`, `tank`, `healer`, `boss`) | `js/data/enemies.js` |
 | **Target Mode** | Chế độ ưu tiên mục tiêu (`first`, `strong`, `weak`, `close`) | `TARGET_MODES` trong `towers.js` |
 | **Lead Targeting** | Cơ chế ngắm đón đầu (đạn không tự đuổi theo quái) | `fire()` trong `js/logic/towers.js` |
 | **Splash (AoE)** | Sát thương nổ lan quanh điểm ngắm | `js/logic/combat.js` |
-| **Status Effect** | Hiệu ứng trạng thái (`slow`, sau này: `dot`, `stun`, `armor`) | `js/logic/combat.js` |
+| **Status Effect** | Hiệu ứng trạng thái (`slow`, `burn`; sau này: `stun`, `armor`) | `js/logic/combat.js` |
 | **FX / Sprite** | Hình vẽ thực thể (tháp/quái) & hiệu ứng hình ảnh (hạt nổ, chữ bay) | `js/render/`, `js/logic/effects.js` |
 
 ---
