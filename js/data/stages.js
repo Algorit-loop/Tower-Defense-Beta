@@ -15,7 +15,7 @@ export const STAGES = [
     startGold: 220,
     maxWave: 20,
     waypoints: [[-1, 2], [15, 2], [15, 5], [3, 5], [3, 9], [19.5, 9]],
-    obstacles: { seed: 11, count: 14, treeChance: 0.65 },
+    obstacles: { seed: 11, count: 68, treeChance: 0.78 },
     waveMod: {
       hpScale: 1.0,
       speedScale: 1.0,
@@ -40,7 +40,7 @@ export const STAGES = [
     startGold: 200,
     maxWave: 30,
     waypoints: [[-1, 2], [7, 2], [7, 9], [13, 9], [13, 6], [19.5, 6]],
-    obstacles: { seed: 29, count: 22, treeChance: 0.3 },
+    obstacles: { seed: 29, count: 92, treeChance: 0.45 },
     waveMod: {
       hpScale: 1.28,
       speedScale: 1.1,

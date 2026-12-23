@@ -36,24 +36,20 @@ export function loadMap(stage) {
     }
   }
 
-  // Ô bị cây/đá chắn: Map "cột,hàng" -> 'tree' | 'rock'. Không đặt sát đường đi.
+  // Ô bị cây/đá chắn: Map "cột,hàng" -> 'tree' | 'rock'. Cho phép đặt sát đường để giới hạn số tháp.
   blocked.clear();
   const obs = stage.obstacles;
-  const rnd = rng(obs.seed), near = new Set();
-  for (const k of pathCells) {
-    const [c, r] = k.split(',').map(Number);
-    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) near.add((c + dc) + ',' + (r + dr));
-  }
+  const rnd = rng(obs.seed);
   let tries = 0;
-  while (blocked.size < obs.count && tries++ < 600) {
+  while (blocked.size < obs.count && tries++ < 2000) {
     const c = Math.floor(rnd() * COLS), r = Math.floor(rnd() * ROWS), k = c + ',' + r;
-    if (near.has(k) || blocked.has(k)) continue;
+    if (pathCells.has(k) || blocked.has(k)) continue;
     blocked.set(k, rnd() < obs.treeChance ? 'tree' : 'rock');
   }
 }
 
-// Vị trí (x, y) tại quãng đường d tính từ điểm bắt đầu.
-export function posAt(d) {
+// Vị trí tâm đường tại quãng đường d tính từ điểm bắt đầu.
+function centerAt(d) {
   d = Math.max(0, Math.min(totalLen, d));
   for (const s of segs) {
     if (d <= s.start + s.len) {
@@ -63,6 +59,17 @@ export function posAt(d) {
   }
   const l = WP[WP.length - 1];
   return { x: l.x, y: l.y };
+}
+
+// Vị trí (x, y) tại quãng đường d với độ lệch làn ngang `lane` (px, vuông góc hướng đi).
+// Lấy tiếp tuyến trung bình quanh d để quái ôm cua mượt, không giật ngang tại khúc ngoặt.
+export function posAt(d, lane = 0) {
+  const c = centerAt(d);
+  if (!lane) return c;
+  const p1 = centerAt(d - 18), p2 = centerAt(d + 18);
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: c.x + (-dy / len) * lane, y: c.y + (dx / len) * lane };
 }
 
 // Nạp mặc định màn 1 khi khởi tạo module.

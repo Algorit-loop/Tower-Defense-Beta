@@ -1,6 +1,6 @@
 // Nền tĩnh (cỏ, đường, cây/đá, cổng xuất phát, lâu đài). Vẽ một lần vào canvas ẩn rồi chép lại mỗi khung hình.
 
-import { TILE, COLS, ROWS, W, H, RENDER_SCALE } from '../config.js';
+import { TILE, ROAD_WIDTH, COLS, ROWS, W, H, RENDER_SCALE } from '../config.js';
 import { rng } from '../util/random.js';
 import { WP, posAt, totalLen, pathCells, blocked } from '../core/path.js';
 
@@ -198,51 +198,55 @@ export function buildBackground() {
     c.beginPath(); c.arc(x, y, .9, 0, Math.PI * 2); c.fill();
   }
 
-  // đường đi nhiều lớp có viền cỏ & sỏi đá
+  // đường đi rộng nhiều lớp có viền cỏ & sỏi đá (đủ cho quân đoàn diễu hành đa làn)
   c.lineCap = 'round'; c.lineJoin = 'round';
   const trace = () => {
     c.beginPath(); c.moveTo(WP[0].x, WP[0].y);
     for (const p of WP) c.lineTo(p.x, p.y);
   };
-  trace(); c.strokeStyle = 'rgba(18, 42, 16, .32)'; c.lineWidth = TILE + 15; c.save(); c.translate(0, 3); c.stroke(); c.restore();
-  trace(); c.strokeStyle = '#5c4323'; c.lineWidth = TILE + 8; c.stroke();
-  trace(); c.strokeStyle = '#9c7b4c'; c.lineWidth = TILE; c.stroke();
-  trace(); c.strokeStyle = '#c2a270'; c.lineWidth = TILE - 8; c.stroke();
-  trace(); c.strokeStyle = '#d3b584'; c.lineWidth = TILE - 18; c.stroke();
+  trace(); c.strokeStyle = 'rgba(18, 42, 16, .32)'; c.lineWidth = ROAD_WIDTH + 15; c.save(); c.translate(0, 3); c.stroke(); c.restore();
+  trace(); c.strokeStyle = '#5c4323'; c.lineWidth = ROAD_WIDTH + 8; c.stroke();
+  trace(); c.strokeStyle = '#9c7b4c'; c.lineWidth = ROAD_WIDTH; c.stroke();
+  trace(); c.strokeStyle = '#c2a270'; c.lineWidth = ROAD_WIDTH - 10; c.stroke();
+  trace(); c.strokeStyle = '#d3b584'; c.lineWidth = ROAD_WIDTH - 24; c.stroke();
 
   // sỏi & vệt đất trên đường
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 420; i++) {
     const p = posAt(rnd() * totalLen);
-    const a = rnd() * Math.PI * 2, d = rnd() * TILE * .39;
+    const a = rnd() * Math.PI * 2, d = rnd() * ROAD_WIDTH * .42;
     c.fillStyle = rnd() < .5 ? 'rgba(102, 74, 38, .36)' : 'rgba(245, 228, 190, .42)';
     c.beginPath(); c.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, .9 + rnd() * 1.6, 0, Math.PI * 2); c.fill();
   }
 
-  // mũi tên chỉ hướng di chuyển rất nhẹ dọc đường đi
+  // mũi tên chỉ hướng di chuyển rất nhẹ dọc đường đi (2 hàng song song trên đường rộng)
   c.save();
-  c.strokeStyle = 'rgba(110, 78, 38, .35)';
+  c.strokeStyle = 'rgba(110, 78, 38, .32)';
   c.lineWidth = 2.2;
   c.lineCap = 'round';
   c.lineJoin = 'round';
   for (let d = 95; d < totalLen - 90; d += 145) {
-    const p = posAt(d), q = posAt(d + 6);
-    const ang = Math.atan2(q.y - p.y, q.x - p.x);
-    c.save();
-    c.translate(p.x, p.y);
-    c.rotate(ang);
-    c.beginPath(); c.moveTo(-4, -5); c.lineTo(3, 0); c.lineTo(-4, 5); c.stroke();
-    c.restore();
+    for (const lane of [-14, 14]) {
+      const p = posAt(d, lane), q = posAt(d + 6, lane);
+      const ang = Math.atan2(q.y - p.y, q.x - p.x);
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(ang);
+      c.beginPath(); c.moveTo(-4, -5); c.lineTo(3, 0); c.lineTo(-4, 5); c.stroke();
+      c.restore();
+    }
   }
   c.restore();
 
-  // cổng xuất phát bên trái (nơi quái chạy vào)
+  // cổng xuất phát bên trái (nơi quân đoàn quái tràn vào)
   const sy = WP[0].y;
   c.save();
   c.fillStyle = 'rgba(239, 68, 68, .22)';
-  c.beginPath(); c.ellipse(8, sy, 10, TILE * .46, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(8, sy, 12, ROAD_WIDTH * .46, 0, 0, Math.PI * 2); c.fill();
   c.strokeStyle = '#fca5a5';
   c.lineWidth = 2;
-  c.beginPath(); c.moveTo(6, sy - 6); c.lineTo(13, sy); c.lineTo(6, sy + 6); c.stroke();
+  for (const dy of [-14, 0, 14]) {
+    c.beginPath(); c.moveTo(6, sy + dy - 5); c.lineTo(13, sy + dy); c.lineTo(6, sy + dy + 5); c.stroke();
+  }
   c.restore();
 
   // cây & đá
