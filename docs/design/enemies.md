@@ -11,11 +11,11 @@
 
 | Quái (`id`) | Máu gốc | Tốc độ | Thưởng | Trừ máu thành | Bán kính | Vai trò trong đợt |
 |---|---:|---:|---:|---:|---:|---|
-| **Thường** (`normal`) | 40 | 62 | 6 | 1 | 11 | Quái cơ bản, số lượng đông |
-| **Nhanh** (`fast`) | 26 | 118 | 7 | 1 | 9 | Chạy rất nhanh, dễ né đạn pháo |
-| **Giáp dày** (`tank`) | 180 | 38 | 15 | 2 | 15 | Máu cao, cản đạn cho quái sau |
-| **Hồi máu** (`healer`) | 90 | 46 | 14 | 2 | 12 | Hồi máu định kỳ (`16` gốc, nhân theo `hpScale` của màn) mỗi `3.5s` cho quái trong bán kính `95px` |
-| **Boss** (`boss`) | 1500 | 30 | 130 | 5 | 21 | Trùm mỗi 5 đợt, áp lực DPS đơn mục tiêu |
+| **Thường** (`normal`) | 40 | 62 | 5 | 1 | 11 | Quái cơ bản, số lượng đông |
+| **Nhanh** (`fast`) | 26 | 118 | 5 | 1 | 9 | Chạy rất nhanh, dễ né đạn pháo |
+| **Giáp dày** (`tank`) | 180 | 38 | 12 | 2 | 15 | Máu cao, cản đạn cho quái sau |
+| **Hồi máu** (`healer`) | 90 | 46 | 11 | 2 | 12 | Hồi máu định kỳ (`16` gốc, nhân theo `hpScale` của màn) mỗi `3.5s` cho quái trong bán kính `95px` |
+| **Boss** (`boss`) | 1500 | 30 | 100 | 5 | 21 | Trùm mỗi 5 đợt, áp lực DPS đơn mục tiêu |
 
 ## 3. Ý tưởng quái mở rộng `[Dự kiến]`
 | Quái | Chỉ số nổi bật | Hiệu ứng / Kỹ năng riêng |

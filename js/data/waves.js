@@ -27,4 +27,4 @@ export const spawnInterval = (n, stage) =>
 
 // Thưởng vàng khi hoàn thành đợt n.
 export const waveBonus = (n, stage) =>
-  Math.round((20 + n * 3) * modOf(stage).rewardScale);
+  Math.round((15 + n * 2) * modOf(stage).rewardScale);

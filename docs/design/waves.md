@@ -16,7 +16,7 @@
 | Số lượng `boss` | `n % bossEvery === 0` → `1`, từ `doubleBossFrom` tăng thêm mỗi 10 đợt (`2`, `3`...) | 1 | 2 |
 | Hệ số máu quái | `ENEMIES[type].hp * hpScale` (không đổi giữa các đợt trong cùng màn) | ×1.00 | ×1.28 |
 | Nhịp sinh quái | `max(0.10, (0.72 - n * 0.025) * spawnScale)` giây | 0.35s | 0.29s |
-| Thưởng dọn đợt | `round((20 + n * 3) * rewardScale)` vàng | +65 | +59 |
+| Thưởng dọn đợt | `round((15 + n * 2) * rewardScale)` vàng | +45 | +41 |
 
 ## 3. Hướng mở rộng cho nhiều màn `[Dự kiến]`
 - Cho phép mỗi màn trong `stages.js` chọn 1 trong 2 kiểu cấu hình wave:
