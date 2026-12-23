@@ -33,10 +33,8 @@ export function renderInspector() {
     </div>
   </div>`;
   h += `<div class="lbl2">Chỉ số hiện tại</div><div class="stats">${statRows(t.type, t.level - 1, null)}</div>`;
-  if (d.beam !== 'aura') {
-    h += `<div class="lbl2">Ưu tiên mục tiêu</div><div class="modes">${TARGET_MODES.map(([k, n]) =>
-      `<button data-m="${k}" class="${t.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  }
+  h += `<div class="lbl2">Ưu tiên mục tiêu</div><div class="modes">${TARGET_MODES.map(([k, n]) =>
+    `<button data-m="${k}" class="${t.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 
   if (up) {
     const cl = d.levels[t.level - 1], nl = d.levels[t.level], items = [];

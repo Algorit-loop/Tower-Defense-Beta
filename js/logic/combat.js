@@ -1,20 +1,28 @@
 // Chiến đấu: di chuyển quái, bay đạn, va chạm và sát thương.
 // Quy tắc cốt lõi: quái CHỈ mất máu khi một viên đạn thực sự chạm vào nó.
 
+import { BURN_HEAL_REDUCTION } from '../config.js';
 import { S } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { posAt, totalLen } from '../core/path.js';
 import { ENEMIES } from '../data/enemies.js';
 import { floatText, puff, ring } from './effects.js';
 
-export function applyBurn(e, burnDps, burnT) {
+export function applyBurn(e, burnDps, burnT, sourceId = null) {
   if (!burnDps || !burnT || e.dead) return;
-  // hiệu ứng bỏng không cộng dồn: lấy DPS mạnh nhất & làm mới thời gian dài nhất
-  e.burnDps = Math.max(e.burnT > 0 ? e.burnDps : 0, burnDps);
-  e.burnT = Math.max(e.burnT, burnT);
+  if (!e.burns) e.burns = [];
+  // Mỗi tháp/nguồn tạo 1 hiệu ứng bỏng riêng (cùng nguồn thì làm mới, khác nguồn thì chạy song song)
+  const existing = sourceId != null ? e.burns.find(b => b.sourceId === sourceId) : null;
+  if (existing) {
+    existing.dps = burnDps;
+    existing.t = Math.max(existing.t, burnT);
+  } else {
+    e.burns.push({ sourceId, dps: burnDps, t: burnT, tick: 0 });
+  }
+  e.burnT = Math.max(e.burnT || 0, burnT);
 }
 
-export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#fff') {
+export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#fff', sourceId = null) {
   if (e.dead) return;
   e.hp -= dmg; e.flash = .12;
   floatText(e.x + (Math.random() - .5) * 10, e.y - e.r - 6, Math.round(dmg), textColor);
@@ -23,7 +31,7 @@ export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#ff
     e.slowF = Math.min(e.slowT > 0 ? e.slowF : 1, slow);
     e.slowT = Math.max(e.slowT, slowT);
   }
-  applyBurn(e, burnDps, burnT);
+  applyBurn(e, burnDps, burnT, sourceId);
   if (e.hp <= 0) {
     e.dead = true; S.gold += e.reward; S.kills++;
     floatText(e.x, e.y - e.r - 16, '+' + e.reward, '#ffc857');
@@ -39,7 +47,8 @@ function pulseHeal(healer) {
     if (ally.dead || ally.hp >= ally.max) continue;
     const dist = Math.hypot(ally.x - healer.x, ally.y - healer.y);
     if (dist > range + ally.r * 0.5) continue;
-    const amt = ally === healer ? healer.healAmt * selfFactor : healer.healAmt;
+    const healMult = ally.burnT > 0 ? (1 - BURN_HEAL_REDUCTION) : 1;
+    const amt = (ally === healer ? healer.healAmt * selfFactor : healer.healAmt) * healMult;
     const actual = Math.min(ally.max - ally.hp, amt);
     if (actual < 1) continue;
     ally.hp += actual;
@@ -60,19 +69,28 @@ export function updateEnemies(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
-    if (e.burnT > 0) {
-      e.burnT -= dt;
-      e.burnTick += dt;
-      if (e.burnTick >= 0.5) {
-        e.burnTick -= 0.5;
-        dealDamage(e, e.burnDps * 0.5, 0, 0, 0, 0, '#fb923c');
-        if (e.dead) continue;
+    if (e.burns && e.burns.length) {
+      let maxT = 0;
+      for (let i = e.burns.length - 1; i >= 0; i--) {
+        const b = e.burns[i];
+        b.t -= dt;
+        b.tick += dt;
+        if (b.tick >= 0.5) {
+          b.tick -= 0.5;
+          dealDamage(e, b.dps * 0.5, 0, 0, 0, 0, '#fb923c');
+          if (e.dead) break;
+        }
+        if (b.t <= 0) e.burns.splice(i, 1);
+        else if (b.t > maxT) maxT = b.t;
       }
-      if (e.burnT <= 0) { e.burnDps = 0; e.burnTick = 0; }
+      if (e.dead) continue;
+      e.burnT = maxT;
+    } else if (e.burnT > 0) {
+      e.burnT = 0;
     }
     e.flash = Math.max(0, e.flash - dt);
     e.d += e.speed * e.slowF * dt;
-    const p = posAt(e.d), q = posAt(e.d + 2);
+    const p = posAt(e.d, e.lane), q = posAt(e.d + 2, e.lane);
     e.x = p.x; e.y = p.y;
     const l = Math.hypot(q.x - p.x, q.y - p.y);
     if (l > .01) { e.dx = (q.x - p.x) / l; e.dy = (q.y - p.y) / l; }
@@ -126,8 +144,9 @@ export function updateProjectiles(dt) {
       if (u >= 0 && u < hu) { hu = u; hit = e; }
     }
     if (hit) {
-      dealDamage(hit, s.dmg, s.slow, s.slowT, s.burnDps, s.burnT);
+      dealDamage(hit, s.dmg, s.slow, s.slowT, s.burnDps, s.burnT, '#fff', s.sourceId);
       if (s.type === 'frost') puff(hit.x, hit.y, '#aeeaff', 5);
+      if (s.type === 'flamethrower') puff(hit.x, hit.y, '#fb923c', 5);
       s.done = true;
     } else if (s.travelled >= s.maxDist) s.done = true;   // bay quá xa -> biến mất
     else { s.x = nx; s.y = ny; }

@@ -5,7 +5,6 @@ import { S, nextId } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { posAt, pathCells, blocked } from '../core/path.js';
 import { TOWERS } from '../data/towers.js';
-import { applyBurn } from './combat.js';
 import { puff, floatText } from './effects.js';
 
 // ---------- Truy vấn ----------
@@ -76,61 +75,54 @@ export function sellTower() {
 export function setTargetMode(t, mode) { t.mode = mode; }
 
 // ---------- Bắn ----------
-// Chọn mục tiêu trong tầm theo chế độ ưu tiên của tháp.
-function pickTarget(t, lv) {
-  let best = null, bv = 0;
+// Chọn tối đa `count` mục tiêu khác nhau trong tầm, sắp theo chế độ ưu tiên của tháp.
+function pickTargets(t, lv, count = 1) {
+  const list = [];
   for (const e of S.enemies) {
     if (e.dead) continue;
     const dist = Math.hypot(e.x - t.x, e.y - t.y);
     if (dist > lv.range + e.r) continue;
     const v = t.mode === 'first' ? e.d : t.mode === 'strong' ? e.hp : t.mode === 'weak' ? -e.hp : -dist;
-    if (!best || v > bv) { best = e; bv = v; }
+    list.push({ e, v });
   }
-  return best;
+  list.sort((a, b) => b.v - a.v);
+  return list.slice(0, count).map(item => item.e);
 }
 
 // Tạo một viên đạn bay về vị trí mà quái sẽ đến (ngắm đón đầu).
 // Đạn KHÔNG tự đuổi theo: nếu quái đổi tốc độ hoặc đạn bay chậm thì có thể trượt.
-function fire(t, lv, target) {
+function fire(t, lv, target, rotateTower = true) {
   const def = TOWERS[t.type], sp = def.speed;
   let ax = target.x, ay = target.y;
   for (let i = 0; i < 5; i++) {
     const tt = Math.hypot(ax - t.x, ay - t.y) / sp;
-    const p = posAt(target.d + target.speed * target.slowF * tt);
+    const p = posAt(target.d + target.speed * target.slowF * tt, target.lane);
     ax = p.x; ay = p.y;
   }
   const dist = Math.hypot(ax - t.x, ay - t.y) || 1, ux = (ax - t.x) / dist, uy = (ay - t.y) / dist;
-  t.angle = Math.atan2(uy, ux); t.recoil = 1;
+  const ang = Math.atan2(uy, ux);
+  if (rotateTower) { t.angle = ang; t.recoil = 1; }
   S.shots.push({
-    type: t.type, artillery: !!def.artillery, x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang: t.angle,
+    type: t.type, artillery: !!def.artillery, sourceId: t.id,
+    x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang,
     dmg: lv.dmg, splash: lv.splash || 0, slow: lv.slow || 0, slowT: lv.slowT || 0,
+    burnDps: lv.burnDps || 0, burnT: lv.burnT || 0,
     travelled: 0, aimDist: dist, maxDist: lv.range * 1.25 + 40, ox: t.x, oy: t.y,
   });
 }
 
 export function updateTowers(dt) {
   for (const t of S.towers) {
-    const def = TOWERS[t.type], lv = lvOf(t);
+    const lv = lvOf(t);
     t.cd -= dt; t.recoil = Math.max(0, t.recoil - dt * 5);
 
-    // Tháp phun lửa vòng tròn 360° (beam: 'aura') — không bắn đạn, đốt mọi quái trong bán kính.
-    if (def.beam === 'aura') {
-      let any = false;
-      for (const e of S.enemies) {
-        if (e.dead) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) <= lv.range + e.r) {
-          applyBurn(e, lv.burnDps, lv.burnT);
-          any = true;
-        }
-      }
-      t.firing = any;
-      if (any) t.angle += dt * 3.2; // xoay nhẹ đầu phun khi đang xả lửa
-      continue;
+    const targets = pickTargets(t, lv, lv.bolts || 1);
+    if (!targets.length) continue;
+    if (t.cd <= 0) {
+      t.cd = lv.rate;
+      for (let i = 0; i < targets.length; i++) fire(t, lv, targets[i], i === 0);
+    } else if (t.type !== 'frost') {
+      t.angle = Math.atan2(targets[0].y - t.y, targets[0].x - t.x);
     }
-
-    const target = pickTarget(t, lv);
-    if (!target) continue;
-    if (t.cd <= 0) { t.cd = lv.rate; fire(t, lv, target); }
-    else if (t.type !== 'frost') t.angle = Math.atan2(target.y - t.y, target.x - t.x);
   }
 }

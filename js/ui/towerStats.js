@@ -12,6 +12,7 @@ export const STAT_DEFS = [
   { label: 'Bán kính nổ',      get: l => l.splash || 0,                               fmt: v => Math.round(v) },
   { label: 'Làm chậm',         get: l => l.slow ? (1 - l.slow) * 100 : 0,             fmt: v => Math.round(v) + '%' },
   { label: 'Thời gian chậm',   get: l => l.slowT || 0,                                fmt: v => v.toFixed(1) + 's' },
+  { label: 'Số tia lửa',       get: l => l.bolts || 0,                                fmt: v => Math.round(v) },
   { label: 'Thiêu đốt',        get: l => l.burnDps || 0,                              fmt: v => Math.round(v) + '/s' },
   { label: 'Thời gian đốt',    get: l => l.burnT || 0,                                fmt: v => v.toFixed(1) + 's' },
 ];

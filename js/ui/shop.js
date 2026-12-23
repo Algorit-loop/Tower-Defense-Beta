@@ -7,7 +7,7 @@ import { ICONS } from '../render/icons.js';
 import { $ } from './dom.js';
 
 function effectPill(l) {
-  if (l.burnDps) return `<span class="qpill hi">🔥 Đốt ${l.burnDps}/s</span>`;
+  if (l.burnDps) return `<span class="qpill hi">🔥 ${l.bolts || 1} tia · Đốt ${l.burnDps}/s</span>`;
   if (l.slow) return `<span class="qpill hi">❄️ Chậm ${Math.round((1 - l.slow) * 100)}%</span>`;
   if (l.splash) return `<span class="qpill hi">💥 Nổ lan ${l.splash}</span>`;
   if (l.range >= 250) return `<span class="qpill hi">🎯 Tầm xa</span>`;
@@ -35,12 +35,9 @@ export function renderShop() {
     const cnv = document.createElement('canvas');
     cnv.width = cnv.height = 116; cnv.getContext('2d').drawImage(ICONS[id], 0, 0);
     const info = document.createElement('div');
-    const quickStats = l.rate
-      ? `<span class="qpill">⚔️ ${l.dmg}</span>
+    const quickStats = `<span class="qpill">⚔️ ${l.dmg}</span>
         <span class="qpill">🎯 ${l.range}</span>
-        <span class="qpill">⚡ ${(1 / l.rate).toFixed(1)}/s</span>`
-      : `<span class="qpill">🎯 ${l.range}</span>
-        <span class="qpill">⭕ 360°</span>`;
+        <span class="qpill">⚡ ${(1 / l.rate).toFixed(1)}/s</span>`;
     info.innerHTML = `<div class="top"><span class="nm">${d.name}</span><span class="cost">💰${d.cost}</span></div>
       <div class="ds">${d.desc}</div>
       <div class="quick-stats">
