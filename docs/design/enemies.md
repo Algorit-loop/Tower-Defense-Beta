@@ -14,12 +14,12 @@
 | **Thường** (`normal`) | 40 | 62 | 6 | 1 | 11 | Quái cơ bản, số lượng đông |
 | **Nhanh** (`fast`) | 26 | 118 | 7 | 1 | 9 | Chạy rất nhanh, dễ né đạn pháo |
 | **Giáp dày** (`tank`) | 180 | 38 | 15 | 2 | 15 | Máu cao, cản đạn cho quái sau |
+| **Hồi máu** (`healer`) | 90 | 46 | 14 | 2 | 12 | Hồi máu định kỳ (`22` gốc, tăng theo đợt) mỗi `2.6s` cho quái trong bán kính `95px` |
 | **Boss** (`boss`) | 1500 | 30 | 130 | 5 | 21 | Trùm mỗi 5 đợt, áp lực DPS đơn mục tiêu |
 
 ## 3. Ý tưởng quái mở rộng `[Dự kiến]`
 | Quái | Chỉ số nổi bật | Hiệu ứng / Kỹ năng riêng |
 |---|---|---|
 | Quái Giáp (`armored`) | Máu trung bình | Giảm sát thương đạn thường, yếu trước Pháo / Độc |
-| Quái Hồi máu (`healer`) | Tốc độ chậm | Hồi máu định kỳ cho quái xung quanh |
 | Quái Tách đôi (`splitter`) | Máu trung bình | Khi chết tách thành 2–3 quái nhỏ chạy nhanh |
 | Quái Miễn chậm (`frostproof`) | Tốc độ khá | Không bị ảnh hưởng bởi `slow` của Tháp Băng |

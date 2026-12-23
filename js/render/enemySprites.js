@@ -27,6 +27,16 @@ export function drawEnemy(c, e, t) {
     }
   }
 
+  // hào quang hồi máu cho quái Hồi máu
+  if (e.type === 'healer') {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4 + e.phase);
+    const aura = c.createRadialGradient(0, 0, r * .5, 0, 0, r + 9);
+    aura.addColorStop(0, `rgba(74, 222, 128, ${(0.22 + pulse * 0.16).toFixed(3)})`);
+    aura.addColorStop(1, 'rgba(74, 222, 128, 0)');
+    c.fillStyle = aura;
+    c.beginPath(); c.arc(0, 0, r + 9, 0, Math.PI * 2); c.fill();
+  }
+
   // hào quang gai xoay cho Boss
   if (e.type === 'boss') {
     const aura = c.createRadialGradient(0, 0, r * .6, 0, 0, r + 13);
@@ -57,6 +67,19 @@ export function drawEnemy(c, e, t) {
     c.beginPath(); c.arc(0, 0, r - .5, ang - 1.25, ang + 1.25); c.stroke();
     c.strokeStyle = '#475569'; c.lineWidth = 1.6;
     c.beginPath(); c.arc(0, 0, r + 2, ang - 1.25, ang + 1.25); c.stroke();
+  }
+
+  // dấu chữ thập trắng cho quái Hồi máu
+  if (e.type === 'healer') {
+    c.fillStyle = '#ecfdf5';
+    c.strokeStyle = '#065f46';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.roundRect(-2.4, -r + 1.5, 4.8, 10.5, 1.2);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.roundRect(-5.2, -r + 4.3, 10.4, 4.8, 1.2);
+    c.fill(); c.stroke();
   }
 
   // mắt hướng theo chiều di chuyển

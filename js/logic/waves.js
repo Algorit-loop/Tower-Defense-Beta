@@ -9,7 +9,7 @@ import { composition, enemyHp, spawnInterval, waveBonus } from '../data/waves.js
 export function startWave() {
   if (S.over || S.waveActive || S.wave >= S.maxWave) return;
   const n = ++S.wave, comp = composition(n, S.stage), q = [];
-  for (const t of ['normal', 'fast', 'tank']) for (let i = 0; i < comp[t]; i++) q.push(t);
+  for (const t of ['normal', 'fast', 'tank', 'healer']) for (let i = 0; i < comp[t]; i++) q.push(t);
   // xáo trộn quái thường, rồi boss luôn đi sau cùng
   for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
   for (let i = 0; i < comp.boss; i++) q.push('boss');
@@ -21,10 +21,12 @@ function spawn(type) {
   const hp = enemyHp(type, S.wave, S.stage);
   const speed = E.speed * m.speedScale;
   const reward = Math.max(1, Math.round(E.reward * m.rewardScale));
+  const healAmt = E.heal ? Math.round(E.heal.amount * (hp / E.hp)) : 0;
   S.enemies.push({
     id: nextId(), type, hp, max: hp, speed, r: E.r, reward, cost: E.cost,
     d: 0,                          // quãng đường đã đi dọc đường
     slowT: 0, slowF: 1,            // thời gian còn bị chậm / hệ số tốc độ
+    heal: E.heal || null, healAmt, healCd: E.heal ? E.heal.interval * 0.6 : 0,
     x: WP[0].x, y: WP[0].y, dx: 1, dy: 0,   // vị trí & hướng nhìn
     flash: 0, phase: Math.random() * 6,     // chỉ để vẽ
   });

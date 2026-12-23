@@ -23,9 +23,34 @@ export function dealDamage(e, dmg, slow, slowT) {
   }
 }
 
+// Hồi máu định kỳ cho quái trong bán kính của quái Hồi máu.
+function pulseHeal(healer) {
+  const { range, interval, selfFactor = 0.5 } = healer.heal;
+  let healedAny = false;
+  for (const ally of S.enemies) {
+    if (ally.dead || ally.hp >= ally.max) continue;
+    const dist = Math.hypot(ally.x - healer.x, ally.y - healer.y);
+    if (dist > range + ally.r * 0.5) continue;
+    const amt = ally === healer ? healer.healAmt * selfFactor : healer.healAmt;
+    const actual = Math.min(ally.max - ally.hp, amt);
+    if (actual < 1) continue;
+    ally.hp += actual;
+    floatText(ally.x + (Math.random() - .5) * 8, ally.y - ally.r - 10, '+' + Math.round(actual), '#4ade80');
+    healedAny = true;
+  }
+  if (healedAny) {
+    ring(healer.x, healer.y, range, '74,222,128');
+    puff(healer.x, healer.y, '#6ee7b7', 6);
+    healer.healCd = interval;
+  } else {
+    healer.healCd = 0.25; // thử lại sớm khi có đồng đội bị thương
+  }
+}
+
 // Di chuyển quái dọc đường; quái đến cuối đường thì trừ mạng.
 export function updateEnemies(dt) {
   for (const e of S.enemies) {
+    if (e.dead) continue;
     if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
     e.flash = Math.max(0, e.flash - dt);
     e.d += e.speed * e.slowF * dt;
@@ -38,6 +63,10 @@ export function updateEnemies(dt) {
       S.lives = Math.max(0, S.lives - e.cost);
       emit('toast', 'Quái lọt vào căn cứ! -' + e.cost + ' mạng');
       if (S.lives <= 0) return;   // hết mạng: dừng ngay, không xử lý các quái còn lại
+    }
+    if (e.heal && !e.dead) {
+      e.healCd -= dt;
+      if (e.healCd <= 0) pulseHeal(e);
     }
   }
 }

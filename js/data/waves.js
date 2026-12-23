@@ -10,8 +10,9 @@ export function composition(n, stage) {
   const total = Math.round((6 + Math.floor(n * 1.8)) * m.countScale);
   const fast = n >= m.fastFrom ? Math.round(total * 0.25) : 0;
   const tank = n >= m.tankFrom ? Math.round(total * 0.22) : 0;
+  const healer = n >= (m.healerFrom ?? 999) ? Math.max(1, Math.round(total * 0.12)) : 0;
   const boss = n % m.bossEvery === 0 ? (n >= m.doubleBossFrom ? 2 : 1) : 0;
-  return { normal: Math.max(1, total - fast - tank), fast, tank, boss };
+  return { normal: Math.max(1, total - fast - tank - healer), fast, tank, healer, boss };
 }
 
 // Máu của quái loại `type` ở đợt n (tăng dần theo đợt & hệ số màn).

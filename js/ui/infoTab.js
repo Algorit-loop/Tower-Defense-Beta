@@ -5,13 +5,6 @@ import { ENEMIES } from '../data/enemies.js';
 import { ICONS } from '../render/icons.js';
 import { $ } from './dom.js';
 
-const ENEMY_WAVE_NOTE = {
-  normal: 'Từ đợt 1',
-  fast: 'Từ đợt 3',
-  tank: 'Từ đợt 5',
-  boss: 'Mỗi 5 đợt',
-};
-
 function levelEffect(l) {
   if (l.slow) return `Chậm ${Math.round((1 - l.slow) * 100)}% (${l.slowT}s)`;
   if (l.splash) return `Nổ ${l.splash}`;
@@ -59,13 +52,13 @@ function renderEnemies() {
       <div>
         <div class="top">
           <span class="nm">${id === 'boss' ? '👑 ' : ''}${e.name}</span>
-          <span class="wv">${ENEMY_WAVE_NOTE[id] || ''}</span>
         </div>
         <div class="meta">
           <span>❤️ Máu gốc <b>${e.hp}</b></span>
           <span>🏃 Tốc <b>${e.speed}</b></span>
           <span>💰 <b>+${e.reward}</b></span>
           <span>🛡️ Trừ <b>-${e.cost}</b> mạng</span>
+          ${e.heal ? `<span>💚 Hồi <b>+${e.heal.amount}</b> / ${e.heal.interval}s · Bán kính <b>${e.heal.range}px</b></span>` : ''}
         </div>
       </div>
     </div>`;
