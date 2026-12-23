@@ -11,11 +11,11 @@
 
 | Tháp (`id`) | Giá xây | Tốc độ đạn | Cấp 1 (DMG / Tầm / Tốc) | Cấp 4 (DMG / Tầm / Tốc) | Hiệu ứng / Đặc trưng |
 |---|---:|---:|---|---|---|
-| **Cung thủ** (`arrow`) | 50 | 560 | 12 / 146 / 0.45s | 36 / 188 / 0.27s | Rẻ, bắn nhanh, DPS ổn định |
-| **Đại bác** (`cannon`) | 100 | 300 | 34 / 122 / 1.30s | 90 / 152 / 1.00s | Đạn pháo nổ lan (`splash` 55 → 88), đạn chậm |
-| **Tháp Băng** (`frost`) | 75 | 420 | 5 / 126 / 0.80s | 14 / 160 / 0.60s | Làm chậm `45%` (1.6s) → `72%` (2.8s) |
-| **Bắn tỉa** (`sniper`) | 150 | 1000 | 100 / 285 / 2.20s | 360 / 380 / 1.50s | Tầm cực xa, sát thương đơn mục tiêu lớn |
-| **Phun lửa** (`flamethrower`) | 160 | 540 | 9 / 145 / 0.70s | 25 / 182 / 0.55s | Bắn `2 → 5` tia lửa mỗi phát (+1 tia/cấp), kèm cháy `5/s` (2.5s) → `17/s` (4.0s), đốt riêng từng tháp & giảm 25% hồi máu |
+| **Cung thủ** (`arrow`) | 50 | 560 | 12 / 146 / 0.45s | 24 / 168 / 0.36s | Rẻ, bắn nhanh, DPS ổn định |
+| **Đại bác** (`cannon`) | 100 | 300 | 34 / 122 / 1.30s | 64 / 140 / 1.15s | Đạn pháo nổ lan (`splash` 55 → 72), đạn chậm |
+| **Tháp Băng** (`frost`) | 75 | 420 | 5 / 126 / 0.80s | 9 / 146 / 0.70s | Làm chậm `45%` (1.6s) → `62%` (2.3s) |
+| **Bắn tỉa** (`sniper`) | 150 | 1000 | 100 / 285 / 2.20s | 210 / 338 / 1.85s | Tầm cực xa, sát thương đơn mục tiêu lớn |
+| **Phun lửa** (`flamethrower`) | 160 | 540 | 9 / 145 / 0.70s | 16 / 168 / 0.62s | Bắn `2 → 5` tia lửa mỗi phát (+1 tia/cấp), kèm cháy `5/s` (2.5s) → `11/s` (3.3s), đốt riêng từng tháp & giảm 25% hồi máu |
 
 *(Bảng trên là chỉ số gốc `BASE_TOWERS`; bản vá cân bằng theo mùa nằm trong `js/data/balance/` và chọn qua `ACTIVE_SEASON` ở `js/config.js`.)*
 
