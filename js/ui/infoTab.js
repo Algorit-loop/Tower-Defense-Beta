@@ -6,7 +6,7 @@ import { ICONS } from '../render/icons.js';
 import { $ } from './dom.js';
 
 function levelEffect(l) {
-  if (l.burnDps) return `Đốt ${l.burnDps}/s (${l.burnT}s)`;
+  if (l.burnDps) return `Cháy ${l.burnDps}/s (${l.burnT}s) · 360°`;
   if (l.slow) return `Chậm ${Math.round((1 - l.slow) * 100)}% (${l.slowT}s)`;
   if (l.splash) return `Nổ ${l.splash}`;
   return '—';
@@ -21,9 +21,9 @@ function renderTowers() {
       return `<tr>
         <td>Lv${idx + 1}</td>
         <td>${costTxt}</td>
-        <td>${l.dmg}</td>
+        <td>${l.dmg ?? '—'}</td>
         <td>${l.range}</td>
-        <td>${(1 / l.rate).toFixed(1)}/s</td>
+        <td>${l.rate ? (1 / l.rate).toFixed(1) + '/s' : 'Liên tục'}</td>
         <td class="fx">${levelEffect(l)}</td>
       </tr>`;
     }).join('');

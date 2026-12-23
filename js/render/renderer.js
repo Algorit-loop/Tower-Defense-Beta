@@ -43,6 +43,50 @@ function pillLabel(x, y, text, color, bg = 'rgba(10, 14, 28, .86)') {
   ctx.restore();
 }
 
+function drawFlameAura(t, lv, time) {
+  const pulse = 0.94 + Math.sin(time * 14 + t.id) * 0.06;
+  const r = lv.range * pulse;
+
+  ctx.save();
+  ctx.translate(t.x, t.y);
+
+  // nền biển lửa tròn 360°
+  const g = ctx.createRadialGradient(0, 0, 14, 0, 0, r);
+  g.addColorStop(0, 'rgba(254, 240, 138, .48)');
+  g.addColorStop(.45, 'rgba(249, 115, 22, .34)');
+  g.addColorStop(.82, 'rgba(220, 38, 38, .28)');
+  g.addColorStop(1, 'rgba(220, 38, 38, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // vành lửa ngoài nhấp nháy
+  ctx.strokeStyle = 'rgba(251, 146, 60, .72)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // các đợt lửa tỏa đều 360° ra mép vòng tròn
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const prog = (time * 1.9 + i / n + t.id * 0.17) % 1;
+    const ang = (i / n) * Math.PI * 2 + time * 1.4 + Math.sin(time * 8 + i) * 0.12;
+    const d = 18 + prog * (r - 22);
+    const rad = (5 + prog * 10) * (1 - prog * 0.55);
+    const a = (1 - prog) * 0.72;
+    ctx.fillStyle = i % 2 === 0
+      ? `rgba(254, 240, 138, ${a.toFixed(3)})`
+      : `rgba(251, 146, 60, ${(a * 0.9).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(Math.cos(ang) * d, Math.sin(ang) * d, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 export function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(BG, 0, 0);
   ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
@@ -91,7 +135,8 @@ export function draw() {
     }
   }
 
-  // tháp & quái (sắp xếp theo Y để chồng lớp tự nhiên)
+  // tháp, vòng lửa 360° & quái (sắp xếp theo Y để chồng lớp tự nhiên)
+  for (const t of S.towers) if (t.firing && t.type === 'flamethrower') drawFlameAura(t, lvOf(t), t0);
   for (const t of S.towers) drawTower(ctx, t.type, t.x, t.y, t.level, t.angle, t.recoil, t0);
   for (const e of [...S.enemies].sort((a, b) => a.y - b.y)) drawEnemy(ctx, e, t0);
 
@@ -132,16 +177,6 @@ export function draw() {
       ctx.strokeStyle = g; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.restore();
-    } else if (s.type === 'flamethrower') {
-      const p = Math.min(1, s.travelled / s.maxDist);
-      const rad = 6.5 + p * 9.5;
-      const a = 1 - p * 0.72;
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad);
-      g.addColorStop(0, `rgba(254, 249, 195, ${a.toFixed(3)})`);
-      g.addColorStop(.45, `rgba(251, 146, 60, ${(a * .85).toFixed(3)})`);
-      g.addColorStop(1, 'rgba(220, 38, 38, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI * 2); ctx.fill();
     } else {
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9.5);
       g.addColorStop(0, '#ffffff');

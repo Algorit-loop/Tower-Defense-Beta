@@ -35,12 +35,16 @@ export function renderShop() {
     const cnv = document.createElement('canvas');
     cnv.width = cnv.height = 116; cnv.getContext('2d').drawImage(ICONS[id], 0, 0);
     const info = document.createElement('div');
+    const quickStats = l.rate
+      ? `<span class="qpill">⚔️ ${l.dmg}</span>
+        <span class="qpill">🎯 ${l.range}</span>
+        <span class="qpill">⚡ ${(1 / l.rate).toFixed(1)}/s</span>`
+      : `<span class="qpill">🎯 ${l.range}</span>
+        <span class="qpill">⭕ 360°</span>`;
     info.innerHTML = `<div class="top"><span class="nm">${d.name}</span><span class="cost">💰${d.cost}</span></div>
       <div class="ds">${d.desc}</div>
       <div class="quick-stats">
-        <span class="qpill">⚔️ ${l.dmg}</span>
-        <span class="qpill">🎯 ${l.range}</span>
-        <span class="qpill">⚡ ${(1 / l.rate).toFixed(1)}/s</span>
+        ${quickStats}
         ${effectPill(l)}
       </div>`;
     card.append(cnv, info);

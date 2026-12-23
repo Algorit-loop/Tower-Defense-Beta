@@ -3,7 +3,7 @@
 Ánh xạ code: `js/data/towers.js` (chỉ số), `js/logic/towers.js` (hành vi), `js/render/towerSprites.js` (hình ảnh).
 
 ## 1. Cấu trúc dữ liệu mỗi tháp
-- **Thông số chung:** `name`, `cost` (giá xây), `speed` (tốc độ đạn px/s), `muzzle` (khoảng cách nòng), `artillery` (đạn pháo nổ tại điểm ngắm), `pierce` (luồng xuyên nhiều mục tiêu).
+- **Thông số chung:** `name`, `cost` (giá xây), `speed` (tốc độ đạn px/s), `muzzle` (khoảng cách nòng), `artillery` (đạn pháo nổ tại điểm ngắm), `beam` (`'aura'` = phun lửa liên tục toàn vòng tròn 360°).
 - **4 cấp độ (`levels[0..3]`):** `dmg`, `range` (px), `rate` (giây/phát), kèm thuộc tính hiệu ứng (`splash`, `slow`, `slowT`, `burnDps`, `burnT`).
 - **3 mốc nâng cấp (`upgrades[0..2]`):** `cost`, `name`, `desc`.
 
@@ -15,7 +15,7 @@
 | **Đại bác** (`cannon`) | 100 | 300 | 34 / 105 / 1.30s | 90 / 130 / 1.00s | Đạn pháo nổ lan (`splash` 55 → 88), đạn chậm |
 | **Tháp Băng** (`frost`) | 75 | 420 | 5 / 110 / 0.80s | 14 / 140 / 0.60s | Làm chậm `45%` (1.6s) → `72%` (2.8s) |
 | **Bắn tỉa** (`sniper`) | 150 | 1000 | 100 / 270 / 2.20s | 360 / 360 / 1.50s | Tầm cực xa, sát thương đơn mục tiêu lớn |
-| **Phun lửa** (`flamethrower`) | 120 | 360 | 7 / 95 / 0.22s | 20 / 118 / 0.16s | Luồng lửa xuyên nhiều quái (`pierce`), đốt `8/s` (2.5s) → `30/s` (4.0s) |
+| **Phun lửa** (`flamethrower`) | 165 | — | — / 92 / Liên tục | — / 124 / Liên tục | Phun lửa 360° (`aura`), không ST trực tiếp; gây cháy `12/s` (2.5s) → `40/s` (4.0s) |
 
 *(Bảng trên là chỉ số gốc `BASE_TOWERS`; bản vá cân bằng theo mùa nằm trong `js/data/balance/` và chọn qua `ACTIVE_SEASON` ở `js/config.js`.)*
 
@@ -24,7 +24,7 @@
 - **Đại bác:** `100` → `+80` → `+135` → `+210` (tổng `525`)
 - **Tháp Băng:** `75` → `+60` → `+100` → `+160` (tổng `395`)
 - **Bắn tỉa:** `150` → `+120` → `+180` → `+260` (tổng `710`)
-- **Phun lửa:** `120` → `+90` → `+145` → `+220` (tổng `575`)
+- **Phun lửa:** `165` → `+120` → `+185` → `+270` (tổng `740`)
 
 ## 4. Ý tưởng tháp mở rộng `[Dự kiến]`
 | Tháp | Vai trò | Hiệu ứng riêng |

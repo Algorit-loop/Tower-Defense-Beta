@@ -3,9 +3,9 @@
 //
 //   cost       giá xây
 //   speed      tốc độ đạn (px/giây)
-//   muzzle     đạn xuất hiện cách tâm tháp bao xa (px)
+//   muzzle     đạn/luồng xuất hiện cách tâm tháp bao xa (px)
 //   artillery  true = đạn rơi xuống điểm ngắm rồi nổ (không va chạm giữa đường)
-//   pierce     true = đạn/luồng xuyên qua nhiều quái trên đường bay
+//   beam       'aura' = phun lửa liên tục toàn vòng tròn 360° (chỉ gây hiệu ứng, không bắn đạn)
 //   levels[i]  chỉ số cấp i+1:
 //       dmg, range (px), rate (giây giữa 2 phát),
 //       splash (bán kính nổ), slow (hệ số tốc độ còn lại), slowT (giây),
@@ -76,18 +76,18 @@ export const BASE_TOWERS = {
     ],
   },
   flamethrower: {
-    name: 'Phun lửa', cost: 120, speed: 360, muzzle: 22, pierce: true,
-    desc: 'Phun luồng lửa tầm ngắn xuyên nhiều quái và gây bỏng theo thời gian.',
+    name: 'Phun lửa', cost: 165, speed: 0, muzzle: 0, beam: 'aura',
+    desc: 'Phun lửa liên tục toàn vòng tròn xung quanh khi có quái vào tầm. Không gây sát thương trực tiếp — mọi quái trong bán kính đều bị cháy và mất máu theo thời gian.',
     levels: [
-      { dmg: 7,  range: 95,  rate: .22, burnDps: 8,  burnT: 2.5 },
-      { dmg: 10, range: 100, rate: .20, burnDps: 13, burnT: 3.0 },
-      { dmg: 14, range: 108, rate: .18, burnDps: 20, burnT: 3.5 },
-      { dmg: 20, range: 118, rate: .16, burnDps: 30, burnT: 4.0 },
+      { range: 92,  burnDps: 12, burnT: 2.5 },
+      { range: 102, burnDps: 19, burnT: 2.9 },
+      { range: 112, burnDps: 28, burnT: 3.4 },
+      { range: 124, burnDps: 40, burnT: 4.0 },
     ],
     upgrades: [
-      { cost: 90,  name: 'Nhiên liệu đặc',  desc: 'Tăng sát thương lửa và thiêu đốt lâu hơn.' },
-      { cost: 145, name: 'Đầu phun áp suất', desc: 'Luồng lửa vươn xa hơn, đốt cháy cực gắt.' },
-      { cost: 220, name: 'Lò hỏa ngục',     desc: 'Biển lửa thiêu rụi mọi nhóm quái áp sát.' },
+      { cost: 120, name: 'Nhiên liệu đặc',  desc: 'Vùng lửa rộng hơn, đốt nóng hơn và lâu hơn.' },
+      { cost: 185, name: 'Đầu phun áp suất', desc: 'Phủ lửa bán kính lớn, thiêu đốt rất rát.' },
+      { cost: 270, name: 'Lò hỏa ngục',     desc: 'Biển lửa 360° thiêu rụi mọi quái đi qua.' },
     ],
   },
 };

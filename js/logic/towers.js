@@ -5,6 +5,7 @@ import { S, nextId } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { posAt, pathCells, blocked } from '../core/path.js';
 import { TOWERS } from '../data/towers.js';
+import { applyBurn } from './combat.js';
 import { puff, floatText } from './effects.js';
 
 // ---------- Truy vấn ----------
@@ -98,27 +99,35 @@ function fire(t, lv, target) {
     const p = posAt(target.d + target.speed * target.slowF * tt);
     ax = p.x; ay = p.y;
   }
-  const dist = Math.hypot(ax - t.x, ay - t.y) || 1;
-  let ang = Math.atan2(ay - t.y, ax - t.x);
-  t.angle = ang; t.recoil = 1;
-  if (t.type === 'flamethrower') ang += (Math.random() - .5) * 0.14;
-  const ux = Math.cos(ang), uy = Math.sin(ang);
+  const dist = Math.hypot(ax - t.x, ay - t.y) || 1, ux = (ax - t.x) / dist, uy = (ay - t.y) / dist;
+  t.angle = Math.atan2(uy, ux); t.recoil = 1;
   S.shots.push({
-    type: t.type, artillery: !!def.artillery, pierce: !!def.pierce,
-    hitIds: def.pierce ? new Set() : null,
-    x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang,
+    type: t.type, artillery: !!def.artillery, x: t.x + ux * def.muzzle, y: t.y + uy * def.muzzle, vx: ux * sp, vy: uy * sp, speed: sp, ang: t.angle,
     dmg: lv.dmg, splash: lv.splash || 0, slow: lv.slow || 0, slowT: lv.slowT || 0,
-    burnDps: lv.burnDps || 0, burnT: lv.burnT || 0,
-    travelled: 0, aimDist: dist,
-    maxDist: def.pierce ? lv.range + 12 : lv.range * 1.25 + 40,
-    ox: t.x, oy: t.y,
+    travelled: 0, aimDist: dist, maxDist: lv.range * 1.25 + 40, ox: t.x, oy: t.y,
   });
 }
 
 export function updateTowers(dt) {
   for (const t of S.towers) {
-    const lv = lvOf(t);
+    const def = TOWERS[t.type], lv = lvOf(t);
     t.cd -= dt; t.recoil = Math.max(0, t.recoil - dt * 5);
+
+    // Tháp phun lửa vòng tròn 360° (beam: 'aura') — không bắn đạn, đốt mọi quái trong bán kính.
+    if (def.beam === 'aura') {
+      let any = false;
+      for (const e of S.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - t.x, e.y - t.y) <= lv.range + e.r) {
+          applyBurn(e, lv.burnDps, lv.burnT);
+          any = true;
+        }
+      }
+      t.firing = any;
+      if (any) t.angle += dt * 3.2; // xoay nhẹ đầu phun khi đang xả lửa
+      continue;
+    }
+
     const target = pickTarget(t, lv);
     if (!target) continue;
     if (t.cd <= 0) { t.cd = lv.rate; fire(t, lv, target); }

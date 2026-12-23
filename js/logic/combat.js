@@ -7,6 +7,13 @@ import { posAt, totalLen } from '../core/path.js';
 import { ENEMIES } from '../data/enemies.js';
 import { floatText, puff, ring } from './effects.js';
 
+export function applyBurn(e, burnDps, burnT) {
+  if (!burnDps || !burnT || e.dead) return;
+  // hiệu ứng bỏng không cộng dồn: lấy DPS mạnh nhất & làm mới thời gian dài nhất
+  e.burnDps = Math.max(e.burnT > 0 ? e.burnDps : 0, burnDps);
+  e.burnT = Math.max(e.burnT, burnT);
+}
+
 export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#fff') {
   if (e.dead) return;
   e.hp -= dmg; e.flash = .12;
@@ -16,11 +23,7 @@ export function dealDamage(e, dmg, slow, slowT, burnDps, burnT, textColor = '#ff
     e.slowF = Math.min(e.slowT > 0 ? e.slowF : 1, slow);
     e.slowT = Math.max(e.slowT, slowT);
   }
-  if (burnDps && burnT) {
-    // hiệu ứng bỏng không cộng dồn: lấy DPS mạnh nhất & làm mới thời gian dài nhất
-    e.burnDps = Math.max(e.burnT > 0 ? e.burnDps : 0, burnDps);
-    e.burnT = Math.max(e.burnT, burnT);
-  }
+  applyBurn(e, burnDps, burnT);
   if (e.hp <= 0) {
     e.dead = true; S.gold += e.reward; S.kills++;
     floatText(e.x, e.y - e.r - 16, '+' + e.reward, '#ffc857');
@@ -112,21 +115,6 @@ export function updateProjectiles(dt) {
         puff(cx, cy, '#ffb05a', 8);
         s.done = true;
       } else { s.x = nx; s.y = ny; }
-      continue;
-    }
-
-    // Luồng xuyên mục tiêu (vd: Phun lửa): gây sát thương mọi quái cắt qua dọc đường bay.
-    if (s.pierce) {
-      for (const e of S.enemies) {
-        if (e.dead || s.hitIds.has(e.id)) continue;
-        if (segCircle(s.x, s.y, nx, ny, e.x, e.y, e.r + 7) >= 0) {
-          s.hitIds.add(e.id);
-          dealDamage(e, s.dmg, s.slow, s.slowT, s.burnDps, s.burnT);
-          if (s.type === 'flamethrower') puff(e.x, e.y, '#fb923c', 2);
-        }
-      }
-      if (s.travelled >= s.maxDist) s.done = true;
-      else { s.x = nx; s.y = ny; }
       continue;
     }
 
