@@ -10,12 +10,12 @@
 ## 2. Công thức cân bằng theo hệ số màn (`waveMod` trong `stages.js`)
 | Thông số | Công thức theo đợt `n` & màn `stage` | Màn 1 (`×1.0`) Đợt 15 | Màn 2 (`Khó`) Đợt 15 |
 |---|---|---:|---:|
-| Tổng quái (trừ Boss) | `round((6 + floor(n * 1.8)) * countScale)` | 33 | 41 |
-| Tỉ lệ `fast` | `0` (`n < fastFrom`), `round(total * 0.25)` | 8 | 10 |
-| Tỉ lệ `tank` | `0` (`n < tankFrom`), `round(total * 0.22)` | 7 | 9 |
-| Số lượng `boss` | `n % bossEvery === 0` → `1` hoặc `2` (`n >= doubleBossFrom`) | 1 | 2 |
-| Hệ số máu quái | `(1 + 0.14 * n) * 1.035^n * hpScale` | ×5.19 | ×6.65 |
-| Nhịp sinh quái | `max(0.24, (0.9 - n * 0.02) * spawnScale)` giây | 0.60s | 0.51s |
+| Tổng quái (trừ Boss) | `round((8 + floor(n * 2.8 + n^2 * 0.08)) * countScale)` | 68 | 85 |
+| Tỉ lệ `fast` | `0` (`n < fastFrom`), `round(total * 0.25)` | 17 | 21 |
+| Tỉ lệ `tank` | `0` (`n < tankFrom`), `round(total * 0.22)` | 15 | 19 |
+| Số lượng `boss` | `n % bossEvery === 0` → `1`, từ `doubleBossFrom` tăng thêm mỗi 10 đợt (`2`, `3`...) | 1 | 2 |
+| Hệ số máu quái | `ENEMIES[type].hp * hpScale` (không đổi giữa các đợt trong cùng màn) | ×1.00 | ×1.28 |
+| Nhịp sinh quái | `max(0.10, (0.72 - n * 0.025) * spawnScale)` giây | 0.35s | 0.29s |
 | Thưởng dọn đợt | `round((20 + n * 3) * rewardScale)` vàng | +65 | +59 |
 
 ## 3. Hướng mở rộng cho nhiều màn `[Dự kiến]`

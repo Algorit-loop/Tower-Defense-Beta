@@ -1,6 +1,6 @@
 // Dữ liệu quái. Thêm quái mới: thêm một mục ở đây, rồi cho vào js/data/waves.js
 // (và vẽ riêng trong js/render/enemySprites.js nếu muốn hình dạng khác).
-//   hp      máu gốc (được nhân thêm theo đợt, xem waves.js)
+//   hp      máu gốc (nhân theo hệ số màn chơi `hpScale`, không đổi giữa các đợt)
 //   speed   px/giây
 //   reward  vàng khi hạ
 //   cost    số mạng bị trừ nếu lọt vào căn cứ
@@ -16,7 +16,7 @@ export const BASE_ENEMIES = {
   healer: {
     name: 'Hồi máu', hp: 90, speed: 46, reward: 14, r: 12, cost: 2,
     hi: '#a7f3d0', mid: '#10b981', lo: '#065f46',
-    heal: { amount: 22, range: 95, interval: 2.6, selfFactor: 0.5 },
+    heal: { amount: 16, range: 95, interval: 3.5, selfFactor: 0.5 },
   },
   boss:   { name: 'Boss',     hp: 1500, speed: 30,  reward: 130, r: 21, cost: 5, hi: '#d58bff', mid: '#8e2de2', lo: '#4a137f' },
 };
