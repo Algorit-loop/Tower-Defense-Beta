@@ -7,6 +7,8 @@ import { renderShop, refreshShop } from './shop.js';
 import { renderInspector, inspectorSignature } from './inspector.js';
 import { renderInfoTab } from './infoTab.js';
 import { initStageSelect } from './stageSelect.js';
+import { initHome } from './home.js';
+import { initIntro } from './intro.js';
 import { bindInput } from './input.js';
 
 let inspSig;
@@ -21,6 +23,8 @@ export function initUI(canvas) {
   makeIcons();
   renderInfoTab();
   initStageSelect();
+  initHome();
+  initIntro();
   bindInput(canvas);
   on('reset', rebuildAll);
   rebuildAll();

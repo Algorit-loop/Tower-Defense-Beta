@@ -89,13 +89,97 @@
     </aside>
   </main>
 
-  <!-- Màn hình chào toàn màn hình khi mới vào game -->
-  <div id="start-screen">
-    <div class="title-card">
-      <div class="badge">BETA · CHIẾN THUẬT THỦ THÀNH</div>
-      <h1>🏰 TOWER DEFENSE</h1>
-      <p>Xây dựng hệ thống tháp phòng thủ, nâng cấp sức mạnh và chặn đứng các đợt quái trước khi chúng tiến vào lâu đài.</p>
-      <button class="primary start-btn" id="play-btn">▶ Bắt đầu chơi</button>
+  <!-- Màn hình Intro Animation tự động chuyển sang Home -->
+  <div id="start-screen" class="intro-screen">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+    <div class="intro-vignette" aria-hidden="true"></div>
+
+    <div class="intro-stage">
+      <div class="intro-crest" aria-hidden="true">
+        <div class="crest-shockwave"></div>
+        <div class="crest-ring"></div>
+        <div class="crest-ring crest-ring-2"></div>
+        <div class="crest-emblem">
+          <svg viewBox="0 0 80 80" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="crestGold" x1="14" y1="8" x2="66" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+              <linearGradient id="crestShield" x1="40" y1="10" x2="40" y2="70" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e3157"/>
+                <stop offset="100%" stop-color="#0c1428"/>
+              </linearGradient>
+            </defs>
+            <path d="M40 7L66 17V39C66 55.5 54.8 67.2 40 73C25.2 67.2 14 55.5 14 39V17L40 7Z" fill="url(#crestShield)" stroke="url(#crestGold)" stroke-width="2.6"/>
+            <path d="M26 53V31H31V35H36V26H44V35H49V31H54V53H26Z" fill="url(#crestGold)"/>
+            <rect x="36" y="42" width="8" height="11" rx="4" fill="#121a2e"/>
+            <circle cx="40" cy="20" r="2.6" fill="#fef08a"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="intro-badge">BETA · CHIẾN THUẬT THỦ THÀNH</div>
+
+      <h1 class="intro-title" aria-label="Tower Defense">
+        <span class="title-word w1">TOWER</span>
+        <span class="title-word w2">DEFENSE</span>
+      </h1>
+
+      <div class="intro-divider" aria-hidden="true">
+        <span class="div-line"></span>
+        <span class="div-gem"></span>
+        <span class="div-line"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình Home (hiện sau Intro Animation) -->
+  <div id="home-screen" class="hide">
+    <div class="home-bg" aria-hidden="true">
+      <div class="home-bg-grid"></div>
+      <div class="home-bg-glow home-bg-glow-1"></div>
+      <div class="home-bg-glow home-bg-glow-2"></div>
+      <div class="home-bg-castle">
+        <svg viewBox="0 0 260 220" width="260" height="220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26 210V96H56V118H86V68H174V118H204V96H234V210H26Z" fill="rgba(251,191,36,0.06)" stroke="rgba(251,191,36,0.22)" stroke-width="2"/>
+          <path d="M110 210V152C110 140.954 118.954 132 130 132C141.046 132 150 140.954 150 152V210" fill="rgba(9,14,26,0.6)" stroke="rgba(251,191,36,0.25)" stroke-width="2"/>
+          <path d="M130 68V26" stroke="rgba(251,191,36,0.35)" stroke-width="2"/>
+          <path d="M130 28L164 40L130 52V28Z" fill="rgba(251,191,36,0.28)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="home-layout">
+      <div class="home-hero">
+        <div class="home-badge">BETA · CHIẾN THUẬT THỦ THÀNH</div>
+        <h1 class="home-title">TOWER<br>DEFENSE</h1>
+        <p class="home-desc">Xây dựng hệ thống tháp phòng thủ, nâng cấp sức mạnh và chặn đứng các đợt quái trước khi chúng tiến vào lâu đài.</p>
+      </div>
+
+      <nav class="home-menu" aria-label="Menu chính">
+        <button class="primary home-btn home-btn-play" id="play-btn">
+          <span class="cta-sheen" aria-hidden="true"></span>
+          <span>▶ Bắt đầu chơi</span>
+        </button>
+        <button class="home-btn home-btn-settings" id="settings-btn">
+          <span>⚙️ Cài đặt</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Popup Cài đặt -->
+  <div id="settings-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-card">
+      <div class="settings-head">
+        <h2 id="settings-title">⚙️ Cài đặt</h2>
+        <button id="close-settings" class="settings-close" aria-label="Đóng">✕</button>
+      </div>
+      <div class="settings-body">
+        <p class="settings-empty">Chưa có tùy chọn cài đặt nào.</p>
+      </div>
     </div>
   </div>
 

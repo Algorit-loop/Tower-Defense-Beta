@@ -22,16 +22,6 @@ export function switchTab(name) {
 }
 
 export function bindInput(canvas) {
-  // Màn hình chào -> mở màn hình Chọn màn chơi
-  const startScreen = $('start-screen');
-  const playBtn = $('play-btn');
-  if (playBtn && startScreen) {
-    playBtn.onclick = () => {
-      startScreen.classList.add('hide');
-      openStageSelect(false);
-    };
-  }
-
   // Mở màn hình chọn màn khi đang chơi hoặc sau khi thắng/thua
   $('open-stages').onclick = () => openStageSelect(true);
   $('over-stages').onclick = () => openStageSelect(false);
