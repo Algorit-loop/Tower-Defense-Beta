@@ -30,10 +30,10 @@ Muốn chơi trên máy khác cùng mạng LAN thì đổi sang `--bind 0.0.0.0`
 
 | Thao tác | Cách làm |
 |---|---|
-| Bắt đầu ván mới | Bấm **▶ Bắt đầu chơi** trên màn hình chào |
-| Chọn & xây tháp | Trong tab **🏗️ Xây tháp**, bấm thẻ tháp rồi bấm ô cỏ trống (ô đường, cây/đá không xây được) |
+| Bắt đầu ván mới | Sau màn hình Intro, ở **Home** bấm **▶ Bắt đầu chơi** để chọn màn |
+| Chọn & xây tháp | Trong khung **Xây tháp** bên phải, bấm thẻ tháp rồi bấm ô cỏ trống (ô đường, cây/đá không xây được) |
 | Nâng cấp / bán / ưu tiên mục tiêu | Bấm vào tháp đã xây để mở bảng quản lý (rê chuột vào khung nâng cấp để xem trước tầm bắn mới) |
-| Xem chỉ số tháp (4 cấp) & quái | Chuyển sang tab **📖 Thông tin** |
+| Xem chỉ số tháp (4 cấp) & quái | Ở **Home**, bấm **📖 Cẩm nang** (2 tab: **Tháp** / **Quái**) |
 | Gọi đợt quái | Bấm nút **▶ Bắt đầu / Gọi đợt** bên cột phải |
 | Tạm dừng / tốc độ | Dùng nút **⏸ Tạm dừng** và **⏩ x1/x2/x3** ở góc trên phải bản đồ |
 | Bỏ chọn | Chuột phải hoặc bấm nút **Hủy** / **← Quay lại chọn tháp để mua** |

@@ -32,5 +32,5 @@
 - **Hoàn tiền:** Bán tháp nhận lại `round(spent * 0.7)`.
 
 ## 5. Điều khiển (Controls)
-- **Desktop `[Đã có]` (thuần chuột):** Chuột trái chọn/xây/nâng cấp/bán, chuột phải hoặc nút **Hủy** để bỏ chọn; chuyển giữa 2 tab **Xây tháp** và **Thông tin**.
+- **Desktop `[Đã có]` (thuần chuột):** Luồng `Intro → Home → Chọn màn → Chơi game`. Ở Home có nút **Cẩm nang** (xem 2 tab **Tháp** / **Quái**) và **Cài đặt**. Trong trận, chuột trái chọn/xây/nâng cấp/bán, chuột phải hoặc nút **Hủy** để bỏ chọn.
 - **Mobile `[Dự kiến]`:** Chạm 1 lần chọn/xem trước tầm bắn, chạm xác nhận để xây/nâng cấp.

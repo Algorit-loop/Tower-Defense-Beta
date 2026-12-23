@@ -34,7 +34,7 @@ js/
 │   ├── statusEffects.js   # [Dự kiến] Tách riêng khi có thêm dot/stun/armor
 │   └── effects.js         # Hiệu ứng hình ảnh thuần (particles, floating text)
 ├── render/                # Vẽ nền, tháp, quái, đạn, icon
-├── ui/                    # HUD nổi, Shop, Inspector, InfoTab (4 cấp tháp + quái), Input (thuần chuột), [Dự kiến: StageSelect]
+├── ui/                    # Intro, Home (Cẩm nang 2 tab Tháp/Quái, Cài đặt), StageSelect, HUD nổi, Shop, Inspector, Input (thuần chuột)
 └── util/
     └── random.js          # PRNG có seed (mulberry32)
 ```

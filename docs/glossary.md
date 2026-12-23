@@ -8,16 +8,18 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 
 | Thuật ngữ | Ý nghĩa | File liên quan |
 |---|---|---|
-| **Start Screen** | Màn hình chào toàn màn hình (`TOWER DEFENSE` + nút `Bắt đầu chơi`) | `index.html` (`#start-screen`) |
+| **Intro Screen** | Màn hình Intro Animation tự động khi mới vào web (không nút bấm, tự chuyển sang Home) | `js/ui/intro.js` (`#start-screen`) |
+| **Home Screen** | Màn hình chính sau Intro, có 3 nút bên phải (`Bắt đầu chơi`, `Cẩm nang`, `Cài đặt`) | `js/ui/home.js` (`#home-screen`) |
+| **Guide Modal** | Popup **Cẩm nang** mở từ Home, gồm 2 tab: `Tháp` (đủ 4 cấp) & `Quái` | `js/ui/infoTab.js` (`#guide-modal`, `#guide-towers`, `#guide-enemies`) |
+| **Settings Modal** | Popup **Cài đặt** mở từ Home (hiện đang là khung chờ) | `js/ui/home.js` (`#settings-modal`) |
 | **Stage Select** | Màn hình chọn màn chơi (`Màn 01`, `Màn 02`, ...) | `js/ui/stageSelect.js` (`#stage-screen`) |
 | **Canvas / Stage** | Vùng bản đồ chơi game (cỏ, đường, cây/đá, tháp, quái, đạn) | `js/render/` (`#c`, `#stage`) |
 | **HUD** | Thanh thông tin nổi đè góc trên bản đồ (Màn, Vàng, Mạng, Đợt, Quái còn lại) | `js/ui/hud.js` (`.map-hud`) |
 | **Map Controls** | Cụm nút góc trên phải bản đồ (`Đổi màn`, `Tốc độ x1/x2/x3`, `Tạm dừng`) | `js/ui/hud.js` (`.map-ctrl`) |
 | **Wave Box** | Khung bên phải trên cùng: xem trước đợt kế tiếp + nút `Bắt đầu / Gọi đợt` | `js/ui/hud.js` (`#preview`, `#next`) |
-| **Build Tab** | Tab 1 bên phải (`Xây tháp`) — chứa Shop & Inspector | `index.html` (`#pane-build`) |
-| **Shop** | Danh sách thẻ tháp để chọn mua trong Build Tab | `js/ui/shop.js` (`#shop`) |
+| **Build Panel** | Khung bên phải trong màn chơi — chứa Shop & Inspector | `index.html` (`#pane-build`) |
+| **Shop** | Danh sách thẻ tháp để chọn mua trong Build Panel | `js/ui/shop.js` (`#shop`) |
 | **Inspector** | Bảng quản lý tháp đã xây (chỉ số, ưu tiên mục tiêu, nâng cấp, bán) | `js/ui/inspector.js` (`#inspector`) |
-| **Info Tab** | Tab 2 bên phải (`Thông tin`) — bảng chỉ số 4 cấp tháp & danh sách quái | `js/ui/infoTab.js` (`#info-panel`) |
 | **Toast** | Thông báo ngắn hiện giữa phía trên bản đồ (vd: `Không đủ vàng!`) | `js/ui/hud.js` (`#toast`) |
 | **Game Over Overlay** | Màn hình thắng/thua kèm nút `Chơi lại` / `Chọn màn khác` | `js/ui/hud.js` (`#overlay`) |
 
@@ -47,5 +49,5 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 - *"Ở **HUD**, đổi icon mạng và thu nhỏ padding."*
 - *"Trong **Inspector**, thêm dòng hiển thị tổng tiền đã đầu tư."*
 - *"Thêm **Stage** số 3 độ khó **Khó**, **WaveMod** tăng `speedScale` lên `1.2`."*
-- *"Trong **Info Tab**, thêm cột DPS cho bảng **Tower**."*
+- *"Trong **Guide Modal**, thêm cột DPS cho bảng **Tower**."*
 - *"Đổi **FX** nổ của Đại bác cho đậm hơn."*
