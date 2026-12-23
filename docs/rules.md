@@ -20,7 +20,8 @@ Tài liệu quy định các nguyên tắc làm việc để code luôn sạch, 
 ---
 
 ## 2. Quy tắc tài liệu (`docs/`)
-- Khi thêm/sửa tháp, quái, màn chơi hoặc thông số cân bằng → cập nhật đồng bộ trong `docs/design/`.
+- **Tách bạch trách nhiệm (cái gì ra cái đó):** Mỗi tài liệu chỉ mô tả đúng phạm vi của nó; không lặp lại hoặc nhét chi tiết của thực thể/hệ thống khác vào tài liệu không liên quan (chỉ tham chiếu bằng link hoặc `id` khi cần).
+- Khi thêm/sửa tháp, quái, màn chơi hoặc thông số cân bằng → cập nhật đúng file tương ứng trong `docs/design/`.
 - Viết ngắn gọn, ưu tiên bảng số liệu, đánh dấu rõ `[Đã có]` / `[Dự kiến]`.
 - **Định kỳ rà soát đồng bộ docs / code:** Sau các thay đổi tính năng hoặc giao diện, kiểm tra lại `docs/` (đặc biệt `glossary.md`, `architecture.md`, `01-overview.md`, `02-mechanics.md`) và các comment cũ trong `js/`, `css/`, `index.html` để tránh lệch thông tin giữa tài liệu và code thực tế.
 
