@@ -4,7 +4,7 @@
 import { BURN_HEAL_REDUCTION } from '../config.js';
 import { S } from '../core/state.js';
 import { emit } from '../core/events.js';
-import { posAt, totalLen } from '../core/path.js';
+import { posAt, laneMetric, totalLen } from '../core/path.js';
 import { ENEMIES } from '../data/enemies.js';
 import { floatText, puff, ring } from './effects.js';
 
@@ -89,11 +89,26 @@ export function updateEnemies(dt) {
       e.burnT = 0;
     }
     e.flash = Math.max(0, e.flash - dt);
-    e.d += e.speed * e.slowF * dt;
-    const p = posAt(e.d, e.lane), q = posAt(e.d + 2, e.lane);
+    const stepPx = e.speed * e.slowF * dt;
+    const scale = laneMetric(e.d, e.lane);
+    e.d += stepPx / scale;
+    e.walkDist = (e.walkDist || 0) + stepPx;
+
+    const prevX = e.x, prevY = e.y;
+    const p = posAt(e.d, e.lane);
     e.x = p.x; e.y = p.y;
-    const l = Math.hypot(q.x - p.x, q.y - p.y);
-    if (l > .01) { e.dx = (q.x - p.x) / l; e.dy = (q.y - p.y) / l; }
+
+    const mdx = e.x - prevX, mdy = e.y - prevY;
+    const ml = Math.hypot(mdx, mdy);
+    if (ml > 0.001) {
+      const tx = mdx / ml, ty = mdy / ml;
+      const turn = Math.min(1, dt * 14);
+      const nx = e.dx + (tx - e.dx) * turn;
+      const ny = e.dy + (ty - e.dy) * turn;
+      const nl = Math.hypot(nx, ny) || 1;
+      e.dx = nx / nl;
+      e.dy = ny / nl;
+    }
     if (e.d >= totalLen && !e.dead) {
       e.dead = true;
       S.lives = Math.max(0, S.lives - e.cost);

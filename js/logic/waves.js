@@ -3,7 +3,7 @@
 import { ROAD_WIDTH } from '../config.js';
 import { S, nextId } from '../core/state.js';
 import { emit } from '../core/events.js';
-import { posAt } from '../core/path.js';
+import { posAt, frameAt } from '../core/path.js';
 import { ENEMIES } from '../data/enemies.js';
 import { composition, enemyHp, spawnInterval, waveBonus } from '../data/waves.js';
 
@@ -25,19 +25,20 @@ function spawn(type) {
   const speed = E.speed * m.speedScale;
   const reward = Math.max(1, Math.round(E.reward * m.rewardScale));
   const healAmt = E.heal ? Math.round(E.heal.amount * (hp / E.hp)) : 0;
-  const maxLane = Math.max(0, ROAD_WIDTH / 2 - E.r - 4);
+  const maxLane = Math.max(0, ROAD_WIDTH / 2 - E.r - 5);
   const slot = (laneIdx++ % 3) - 1;
   const lane = maxLane
-    ? Math.max(-maxLane, Math.min(maxLane, slot * maxLane * 0.78 + (Math.random() - 0.5) * maxLane * 0.44))
+    ? Math.max(-maxLane, Math.min(maxLane, slot * maxLane * 0.72 + (Math.random() - 0.5) * maxLane * 0.36))
     : 0;
   const start = posAt(0, lane);
+  const f0 = frameAt(0);
   S.enemies.push({
     id: nextId(), type, hp, max: hp, speed, r: E.r, reward, cost: E.cost,
-    d: 0, lane,                    // quãng đường dọc đường & độ lệch làn ngang
+    d: 0, walkDist: 0, lane,       // quãng đường dọc đường, quãng bước chân & độ lệch làn ngang
     slowT: 0, slowF: 1,            // thời gian còn bị chậm / hệ số tốc độ
     burns: [], burnT: 0,               // danh sách hiệu ứng bỏng riêng theo từng nguồn + thời gian còn lại dài nhất
     heal: E.heal || null, healAmt, healCd: E.heal ? E.heal.interval * 0.6 : 0,
-    x: start.x, y: start.y, dx: 1, dy: 0,   // vị trí & hướng nhìn
+    x: start.x, y: start.y, dx: f0.tx, dy: f0.ty, // vị trí & hướng nhìn ban đầu khớp hướng đường
     flash: 0, phase: Math.random() * 6,     // chỉ để vẽ
   });
 }

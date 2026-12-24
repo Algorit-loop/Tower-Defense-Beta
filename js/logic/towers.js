@@ -3,7 +3,7 @@
 import { TILE, COLS, ROWS, SELL_RATIO } from '../config.js';
 import { S, nextId } from '../core/state.js';
 import { emit } from '../core/events.js';
-import { posAt, pathCells, blocked } from '../core/path.js';
+import { posAt, laneMetric, pathCells, blocked } from '../core/path.js';
 import { TOWERS } from '../data/towers.js';
 import { puff, floatText } from './effects.js';
 
@@ -89,6 +89,17 @@ function pickTargets(t, lv, count = 1) {
   return list.slice(0, count).map(item => item.e);
 }
 
+function predictTargetPos(target, tFlight) {
+  let d = target.d;
+  const v = target.speed * target.slowF;
+  const steps = 3;
+  const h = tFlight / steps;
+  for (let i = 0; i < steps; i++) {
+    d += (v * h) / laneMetric(d, target.lane);
+  }
+  return posAt(d, target.lane);
+}
+
 // Tạo một viên đạn bay về vị trí mà quái sẽ đến (ngắm đón đầu).
 // Đạn KHÔNG tự đuổi theo: nếu quái đổi tốc độ hoặc đạn bay chậm thì có thể trượt.
 function fire(t, lv, target, rotateTower = true) {
@@ -96,7 +107,7 @@ function fire(t, lv, target, rotateTower = true) {
   let ax = target.x, ay = target.y;
   for (let i = 0; i < 5; i++) {
     const tt = Math.hypot(ax - t.x, ay - t.y) / sp;
-    const p = posAt(target.d + target.speed * target.slowF * tt, target.lane);
+    const p = predictTargetPos(target, tt);
     ax = p.x; ay = p.y;
   }
   const dist = Math.hypot(ax - t.x, ay - t.y) || 1, ux = (ax - t.x) / dist, uy = (ay - t.y) / dist;
