@@ -1,4 +1,4 @@
-// Bản cân bằng Mùa 1 (chỉ số gốc — không ghi đè gì lên dữ liệu chuẩn).
+// Bản cân bằng Mùa 1 (chỉ số gốc, không ghi đè lên dữ liệu chuẩn).
 
 export const BALANCE_S1 = {
   id: 's1',

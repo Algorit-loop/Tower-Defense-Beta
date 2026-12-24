@@ -9,7 +9,7 @@ function levelEffect(l) {
   if (l.burnDps) return `${l.bolts || 1} tia · Cháy ${l.burnDps}/s (${l.burnT}s)`;
   if (l.slow) return `Chậm ${Math.round((1 - l.slow) * 100)}% (${l.slowT}s)`;
   if (l.splash) return `Nổ ${l.splash}`;
-  return '—';
+  return 'Không';
 }
 
 function renderTowers() {
@@ -21,7 +21,7 @@ function renderTowers() {
       return `<tr>
         <td>Lv${idx + 1}</td>
         <td>${costTxt}</td>
-        <td>${l.dmg ?? '—'}</td>
+        <td>${l.dmg ?? '0'}</td>
         <td>${l.range}</td>
         <td>${l.rate ? (1 / l.rate).toFixed(1) + '/s' : 'Liên tục'}</td>
         <td class="fx">${levelEffect(l)}</td>

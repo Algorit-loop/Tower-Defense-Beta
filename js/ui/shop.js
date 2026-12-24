@@ -60,7 +60,7 @@ export function refreshShop() {
   if (hintEl) {
     if (S.selType) {
       const d = TOWERS[S.selType];
-      hintEl.innerHTML = `Đang chọn <b>${d.name}</b> — bấm ô cỏ để xây, hoặc chuột phải để hủy. <a href="#" id="cancel-place" style="color:var(--gold);margin-left:4px">Hủy</a>`;
+      hintEl.innerHTML = `Đang chọn <b>${d.name}</b>: bấm ô cỏ để xây, hoặc chuột phải để hủy. <a href="#" id="cancel-place" style="color:var(--gold);margin-left:4px">Hủy</a>`;
       const cancel = $('cancel-place');
       if (cancel) cancel.onclick = ev => { ev.preventDefault(); clearSelection(); };
     } else {
