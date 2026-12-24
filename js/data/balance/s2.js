@@ -4,7 +4,7 @@
 export const BALANCE_S2 = {
   id: 's2',
   name: 'Mùa 2',
-  desc: 'Giảm nhẹ chỉ số Cung thủ, Đại bác, Bắn tỉa và điều chỉnh lại đường cong giá/sát thương Phun lửa.',
+  desc: 'Giảm nhẹ chỉ số Cung thủ, Đại bác, Bắn tỉa và điều chỉnh lại đường cong giá/sát thương Cung tên lửa.',
   towers: {
     arrow: {
       cost: 55,

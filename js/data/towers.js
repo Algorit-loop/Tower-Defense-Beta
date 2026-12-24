@@ -75,7 +75,7 @@ export const BASE_TOWERS = {
     ],
   },
   flamethrower: {
-    name: 'Phun lửa', cost: 160, speed: 540, muzzle: 20,
+    name: 'Cung tên lửa', cost: 160, speed: 540, muzzle: 20,
     desc: 'Bắn nhiều tia lửa cùng lúc (cấp 1 bắn 2 tia, mỗi cấp +1 tia). Gây sát thương trực tiếp kèm cháy và giảm 25% hồi máu.',
     levels: [
       { dmg: 9,  range: 145, rate: .70, bolts: 2, burnDps: 5,  burnT: 2.5 },

@@ -15,7 +15,7 @@
 | **Đại bác** (`cannon`) | 100 | 300 | 34 / 122 / 1.30s | 64 / 140 / 1.15s | Đạn pháo nổ lan (`splash` 55 → 72), đạn chậm |
 | **Tháp Băng** (`frost`) | 75 | 420 | 5 / 126 / 0.80s | 9 / 146 / 0.70s | Làm chậm `45%` (1.6s) → `62%` (2.3s) |
 | **Bắn tỉa** (`sniper`) | 150 | 1000 | 100 / 285 / 2.20s | 210 / 338 / 1.85s | Tầm cực xa, sát thương đơn mục tiêu lớn |
-| **Phun lửa** (`flamethrower`) | 160 | 540 | 9 / 145 / 0.70s | 16 / 168 / 0.62s | Bắn `2 → 5` tia lửa mỗi phát (+1 tia/cấp), kèm cháy `5/s` (2.5s) → `11/s` (3.3s), đốt riêng từng tháp & giảm 25% hồi máu |
+| **Cung tên lửa** (`flamethrower`) | 160 | 540 | 9 / 145 / 0.70s | 16 / 168 / 0.62s | Bắn `2 → 5` tia lửa mỗi phát (+1 tia/cấp), kèm cháy `5/s` (2.5s) → `11/s` (3.3s), đốt riêng từng tháp & giảm 25% hồi máu |
 
 *(Bảng trên là chỉ số gốc `BASE_TOWERS`; bản vá cân bằng theo mùa nằm trong `js/data/balance/` và chọn qua `ACTIVE_SEASON` ở `js/config.js`.)*
 
@@ -24,7 +24,7 @@
 - **Đại bác:** `100` → `+80` → `+135` → `+210` (tổng `525`)
 - **Tháp Băng:** `75` → `+60` → `+100` → `+160` (tổng `395`)
 - **Bắn tỉa:** `150` → `+120` → `+180` → `+260` (tổng `710`)
-- **Phun lửa:** `160` → `+120` → `+175` → `+250` (tổng `705`)
+- **Cung tên lửa:** `160` → `+120` → `+175` → `+250` (tổng `705`)
 
 ## 4. Ý tưởng tháp mở rộng `[Dự kiến]`
 | Tháp | Vai trò | Hiệu ứng riêng |
