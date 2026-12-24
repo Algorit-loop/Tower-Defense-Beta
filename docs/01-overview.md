@@ -12,7 +12,8 @@
 | Cốt lõi | Xây, nâng cấp (4 cấp), bán tháp, chọn ưu tiên mục tiêu | `[Đã có]` |
 | Chiến đấu | Đạn ngắm đón đầu, va chạm thật, nổ lan, làm chậm, luồng xuyên & đốt cháy | `[Đã có]` |
 | Điều khiển | Thuần chuột: Intro → Home (`Bắt đầu chơi`, `Cẩm nang` 2 tab Tháp/Quái, `Cài đặt`), tạm dừng, tua `x1/x2/x3`, xem trước đợt | `[Đã có]` |
-| Màn chơi | Nhiều màn (Stage Select — 2 màn BETA), mỗi màn có map / máu thành / số wave riêng | `[Đã có]` |
+| Màn chơi | Nhiều màn (Stage Select gồm 10 màn thuộc 5 vùng đất, có bản đồ thu nhỏ và bộ lọc độ khó), mỗi màn có đường cong / máu thành / số đợt riêng | `[Đã có]` |
+| Đồ họa | Bộ tài nguyên tách riêng trong `asset/` (5 chủ đề vùng đất, sprite 5 tháp tiến hóa Lv1 đến Lv4, sprite 5 quái có hoạt ảnh bước đi) | `[Đã có]` |
 | Cân bằng | Bản vá cân bằng theo mùa (`Base Data + Season Patch`) dễ chuyển đổi / rollback | `[Đã có]` |
 | Hiệu ứng | Mở rộng thêm hiệu ứng (độc, choáng, giáp, miễn nhiễm...) | `[Dự kiến]` |
 | Âm thanh | Hiệu ứng âm thanh (Web Audio API) + nút Mute | `[Dự kiến]` |

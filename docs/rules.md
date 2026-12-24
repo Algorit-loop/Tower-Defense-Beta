@@ -7,8 +7,9 @@ Tài liệu quy định các nguyên tắc làm việc để code luôn sạch, 
 ## 1. Quy tắc kiến trúc & Code
 
 1. **Phụ thuộc 1 chiều (nghiêm ngặt):**
-   `data/ & config.js → core/ → logic/ → render/ → ui/ → main.js`
-   - `logic/` **không** import `render/` hoặc `ui/` (giao tiếp ngược qua `core/events.js`).
+   `data/ & config.js → core/ → logic/ → asset/ → render/ → ui/ → main.js`
+   - `logic/` **không** import `asset/`, `render/` hoặc `ui/` (giao tiếp ngược qua `core/events.js`).
+   - `asset/` chỉ chứa bảng màu, sprite vẽ thuần và tài nguyên tĩnh; không chứa logic gameplay hay sửa state.
    - `render/` chỉ **đọc** trạng thái `S`, không thay đổi dữ liệu gameplay.
    - `ui/` chỉ gọi hàm hành động của `logic/`, không tự trừ vàng/mạng hay sửa trực tiếp `S.towers`, `S.enemies`.
 2. **Dữ liệu tách khỏi logic:** Mọi thông số tháp, quái, đợt, bản đồ đặt trong `js/data/` và `js/config.js`; không hardcode số cân bằng trong `logic/` hay `ui/`.
@@ -47,7 +48,7 @@ Tài liệu quy định các nguyên tắc làm việc để code luôn sạch, 
 | `chore` | Dọn file thừa, thêm test, cấu hình deploy |
 
 ### Danh sách `scope` (khớp theo cấu trúc dự án)
-`core` · `logic` · `render` · `ui` · `data` · `stage` · `tower` · `enemy` · `wave` · `docs` *(có thể bỏ scope nếu thay đổi toàn dự án)*
+`asset` · `core` · `logic` · `render` · `ui` · `data` · `balance` · `stage` · `tower` · `enemy` · `wave` · `docs` *(có thể bỏ scope nếu thay đổi toàn dự án)*
 
 ### Nguyên tắc viết commit
 - Tiêu đề ≤ 72 ký tự, không viết hoa đầu câu sau dấu `:`, không dấu chấm cuối dòng.

@@ -12,17 +12,17 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 | **Home Screen** | Màn hình chính sau Intro, có 3 nút bên phải (`Bắt đầu chơi`, `Cẩm nang`, `Cài đặt`) | `js/ui/home.js` (`#home-screen`) |
 | **Guide Modal** | Popup **Cẩm nang** mở từ Home, gồm 2 tab: `Tháp` (đủ 4 cấp) & `Quái` | `js/ui/infoTab.js` (`#guide-modal`, `#guide-towers`, `#guide-enemies`) |
 | **Settings Modal** | Popup **Cài đặt** mở từ Home (hiện đang là khung chờ) | `js/ui/home.js` (`#settings-modal`) |
-| **Stage Select** | Màn hình chọn màn chơi (`Màn 01`, `Màn 02`, ...) | `js/ui/stageSelect.js` (`#stage-screen`) |
+| **Stage Select** | Màn hình chọn màn chơi (`Màn 01` đến `Màn 10`) kèm bản đồ thu nhỏ & bộ lọc độ khó | `js/ui/stageSelect.js` (`#stage-screen`) |
 | **Canvas / Stage** | Vùng bản đồ chơi game (cỏ, đường, cây/đá, tháp, quái, đạn) | `js/render/` (`#c`, `#stage`) |
 | **HUD** | Thanh thông tin nổi đè góc trên bản đồ (Màn, Vàng, Mạng, Đợt, Quái còn lại) | `js/ui/hud.js` (`.map-hud`) |
 | **Map Controls** | Cụm nút góc trên phải bản đồ (`Đổi màn`, `Tốc độ x1/x2/x3`, `Tạm dừng`) | `js/ui/hud.js` (`.map-ctrl`) |
 | **Wave Box** | Khung bên phải trên cùng: xem trước đợt kế tiếp + nút `Bắt đầu / Gọi đợt` | `js/ui/hud.js` (`#preview`, `#next`) |
-| **Build Panel** | Khung bên phải trong màn chơi — chứa Shop & Inspector | `index.html` (`#pane-build`) |
+| **Build Panel** | Khung bên phải trong màn chơi, chứa Shop & Inspector | `index.html` (`#pane-build`) |
 | **Shop** | Danh sách thẻ tháp để chọn mua trong Build Panel | `js/ui/shop.js` (`#shop`) |
 | **Inspector** | Bảng quản lý tháp đã xây (chỉ số, ưu tiên mục tiêu, nâng cấp, bán) | `js/ui/inspector.js` (`#inspector`) |
 | **Toast** | Thông báo ngắn hiện giữa phía trên bản đồ (vd: `Không đủ vàng!`) | `js/ui/hud.js` (`#toast`) |
-| **Game Over Overlay** | Màn hình thắng/thua kèm nút `Chơi lại` / `Chọn màn khác` | `js/ui/hud.js` (`#overlay`) |
-| **Balance Studio** | Trang web công cụ cân bằng (`/balance`): biểu đồ, bảng chỉ số, Balance Audit & What-If | `balance/` |
+| **Game Over Overlay** | Màn hình thắng/thua kèm nút `Sang Màn tiếp theo`, `Chơi lại`, `Chọn màn khác` | `js/ui/hud.js` (`#overlay`) |
+| **Balance Studio** | Trang web công cụ cân bằng (`/balance`) chia 5 tab: Tổng quan, Tháp, Đợt & Kinh tế, Quái vật, Thử nghiệm | `balance/` |
 
 ---
 
@@ -30,9 +30,10 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 
 | Thuật ngữ | Ý nghĩa | File liên quan |
 |---|---|---|
-| **Stage** | Một màn chơi trọn vẹn (`baseHp`, `startGold`, `maxWave`, `waypoints`, `waveMod`) | `js/data/stages.js` |
+| **Stage** | Một màn chơi trọn vẹn (`theme`, `baseHp`, `startGold`, `maxWave`, `waypoints`, `waveMod`) | `js/data/stages.js` |
+| **Biome / Theme** | Chủ đề vùng đất (`meadow`, `autumn`, `canyon`, `frost`, `volcano`) quyết định màu địa hình, đường, cây, đá, lâu đài | `asset/themes.js` |
 | **Base HP** | Máu thành / số mạng của màn chơi | `stage.baseHp` / `S.lives` |
-| **Path / Waypoints** | Đường đi của quái (mảng tọa độ `[cột, hàng]`) | `js/core/path.js` |
+| **Path / Waypoints** | Đường cong uốn lượn Catmull-Rom từ mảng điểm `[cột, hàng]` và bù tốc độ làn `laneMetric` | `js/core/pathMath.js`, `js/core/path.js` |
 | **Obstacles** | Cây / đá chắn (không xây tháp được), sinh theo `seed` | `stage.obstacles` |
 | **Wave** | Một đợt quái (số lượng, loại quái, nhịp sinh, thưởng dọn đợt) | `js/data/waves.js`, `js/logic/waves.js` |
 | **WaveMod** | Bộ hệ số độ khó của từng màn (`hpScale`, `speedScale`, `countScale`, ...) | `stage.waveMod` |
@@ -43,7 +44,7 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 | **Lead Targeting** | Cơ chế ngắm đón đầu (đạn không tự đuổi theo quái) | `fire()` trong `js/logic/towers.js` |
 | **Splash (AoE)** | Sát thương nổ lan quanh điểm ngắm | `js/logic/combat.js` |
 | **Status Effect** | Hiệu ứng trạng thái (`slow`, `burn`; sau này: `stun`, `armor`, `magicRes`) | `js/logic/combat.js` |
-| **FX / Sprite** | Hình vẽ thực thể (tháp/quái) & hiệu ứng hình ảnh (hạt nổ, chữ bay) | `js/render/`, `js/logic/effects.js` |
+| **Asset / Sprite / FX** | Bộ tài nguyên đồ họa (vùng đất, tháp, quái, môi trường) & hiệu ứng hạt/chữ bay | `asset/`, `js/render/`, `js/logic/effects.js` |
 
 ---
 

@@ -6,11 +6,13 @@
 
 ## 1. Công cụ trực quan hóa & kiểm tra nhanh `[Đã có]`
 - **Đường dẫn web:** `http://<host>:<port>/balance` (chạy trực tiếp bằng `python server.py start [port]`, không cần build step).
-- **Chức năng chính:**
-  - Chọn **Mùa cân bằng** (`s1`, `s2`, ...) và **Màn chơi** (`stage-1`, `stage-2`), kèm chế độ **So sánh S1**.
-  - Nút **⚡ Kiểm tra cân bằng nhanh (Balance Audit):** tự động chấm điểm và cảnh báo đường cong `DPS/Gold`, tháp vượt trội, cú nhảy `HPS`, lạm phát vàng và áp lực đầu game.
-  - Biểu đồ trực quan: đường cong `DPS/Gold` (Lv1 → Lv4), tổng DPS tháp, áp lực Wave (`HPS` / `Required DPS`) vs sức mạnh ước tính, tỉ lệ quãng đường Boss sống sót (`%`), và kinh tế vàng tích lũy.
-  - **Máy tính đối đầu (TTK)** & **Giả lập What-If** (chỉnh thử chỉ số và copy đoạn patch JS cho mùa mới).
+- **Bố cục 5 tab rõ ràng:**
+  - **Tổng quan:** Thẻ KPI tóm tắt, thanh điểm cân bằng tổng thể (`/100`), kết quả **Kiểm tra nhanh (Balance Audit)** và bảng giải thích thuật ngữ.
+  - **Tháp:** Biểu đồ `DPS / Vàng`, biểu đồ tổng DPS theo cấp, cùng bảng chỉ số có bộ lọc (`Tất cả`, `Chỉ Lv 1`, `Chỉ Lv 4`, `Ngược chuẩn`).
+  - **Đợt & Kinh tế:** Biểu đồ áp lực đợt vs sức mạnh ước tính, tỉ lệ sức mạnh & `%` đường Boss sống sót, vàng tích lũy vs tổng HP, cùng bảng đợt có bộ lọc (`Tất cả`, `Chỉ đợt Boss`, `Có cảnh báo`).
+  - **Quái vật:** Thẻ tóm tắt trực quan và bảng chỉ số quái đã nhân theo độ khó màn đang chọn (tính theo chiều dài đường cong thực tế từ `js/core/pathMath.js`).
+  - **Thử nghiệm:** Máy tính đối đầu 1 vs 1 (TTK) và trình chỉnh sửa thử nghiệm What-If xuất nhanh đoạn mã Patch JS.
+- **Điều khiển chung:** Chọn **Mùa cân bằng** (`s1`, `s2`, ...) và **Màn chơi** (`Màn 1` đến `Màn 10`), kèm chế độ **So sánh S1**.
 
 ---
 
@@ -57,7 +59,7 @@
 ---
 
 ## 4. Yếu tố ảnh hưởng trực tiếp đến cân bằng cần lưu ý khi chỉnh số
-1. **Độ dài đường đi & số khúc cua (`waypoints`):** Màn 2 (`1464 px`) ngắn hơn gần 41% so với Màn 1 (`2472 px`) → cùng một chỉ số quái nhưng thời gian bắn thực tế giảm mạnh, làm tăng mạnh độ nhạy với `speedScale` và `slow`.
+1. **Độ dài đường đi & số khúc cua (`waypoints`):** Các màn ngắn hơn như Màn 5 (`1390 px`) hay Màn 10 (`1424 px`) ngắn gần bằng một nửa Màn 1 (`2684 px`), làm thời gian bắn thực tế giảm mạnh và tăng độ nhạy với `speedScale` và `slow`.
 2. **Sát thương lan (`splash`) & đa tia (`bolts`):** Khi mật độ quái dày (`spawnInterval` chạm sàn `0.10s` ở wave cao), hiệu quả thực tế của `cannon` và `flamethrower` tăng theo cấp số nhân so với chỉ số đơn mục tiêu.
 3. **Sát thương dư (Overkill):** Tháp bắn chậm sát thương lớn (`sniper`) bị hao hụt DPS mạnh khi bắn quái máu thấp (`normal`, `fast`) — cần kiểm tra bằng mục **Máy tính đối đầu (TTK)** trên `/balance`.
 4. **Cộng dồn hiệu ứng đốt (`burns`) & hồi máu (`healer`):** Mỗi tháp Cung tên lửa tạo 1 nguồn đốt riêng chạy song song và giảm 25% hồi máu (`BURN_HEAL_REDUCTION`), nên nhiều tháp Cung tên lửa đặt gần nhau có giá trị cao hơn tổng DPS đơn lẻ khi gặp đợt nhiều `healer`.

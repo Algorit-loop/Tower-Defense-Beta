@@ -6,8 +6,9 @@
 3. **Thích ứng:** Điều chỉnh ưu tiên mục tiêu, xây thêm hoặc bán tháp (hoàn `70%` vốn) giữa trận.
 4. **Kết thúc màn:** Dọn sạch toàn bộ đợt của màn → **Thắng**; máu thành (mạng) về `0` → **Thua**.
 
-## 2. Cơ chế chiến đấu (Combat)
-- **Ngắm đón đầu (Lead Targeting):** Đạn không tự đuổi. Tháp dự đoán vị trí quái sẽ đến để bắn thẳng; quái đổi tốc độ hoặc chạy nhanh có thể né được.
+## 2. Cơ chế chiến đấu & Di chuyển (Combat & Pathing)
+- **Di chuyển đường cong tự nhiên:** Đường đi là đường cong mượt Catmull-Rom; mỗi làn ngang được bù tốc độ theo độ dài cung thực (`laneMetric`), giúp quái ôm cua mượt đúng tốc độ và không bị xoay vòng ở góc cua.
+- **Ngắm đón đầu (Lead Targeting):** Đạn không tự đuổi. Tháp dự đoán vị trí quái sẽ đến dọc theo đường cong để bắn thẳng; quái đổi tốc độ hoặc chạy nhanh có thể né được.
 - **Va chạm thật (Physical Hit):** Quái chỉ mất máu khi đường bay của đạn cắt vào bán kính quái (`segCircle`).
 - **Đạn pháo (Artillery / Splash):** Nổ tại điểm đã ngắm; sát thương giảm dần từ tâm ra mép vùng nổ (tối đa giảm `40%` ở rìa).
 - **Ưu tiên mục tiêu (Target Modes):**
@@ -32,5 +33,5 @@
 - **Hoàn tiền:** Bán tháp nhận lại `round(spent * 0.7)`.
 
 ## 5. Điều khiển (Controls)
-- **Desktop `[Đã có]` (thuần chuột):** Luồng `Intro → Home → Chọn màn → Chơi game`. Ở Home có nút **Cẩm nang** (xem 2 tab **Tháp** / **Quái**) và **Cài đặt**. Trong trận, chuột trái chọn/xây/nâng cấp/bán, chuột phải hoặc nút **Hủy** để bỏ chọn.
+- **Desktop `[Đã có]` (thuần chuột):** Luồng `Intro → Home → Chọn màn (10 màn + lọc độ khó) → Chơi game`. Ở Home có nút **Cẩm nang** (xem 2 tab **Tháp** / **Quái**) và **Cài đặt**. Trong trận, chuột trái chọn/xây/nâng cấp/bán, chuột phải hoặc nút **Hủy** để bỏ chọn; sau khi thắng có nút **Sang Màn tiếp theo**.
 - **Mobile `[Dự kiến]`:** Chạm 1 lần chọn/xem trước tầm bắn, chạm xác nhận để xây/nâng cấp.
