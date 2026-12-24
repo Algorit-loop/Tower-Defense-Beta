@@ -12,6 +12,7 @@ Thư mục này là **nguồn tài liệu chuẩn (Modular GDD & Tech Docs)** c�
 | [design/waves.md](./design/waves.md) | Cấu trúc đợt quái, công thức tăng độ khó, thưởng đợt | `js/data/waves.js` |
 | [design/towers.md](./design/towers.md) | Danh mục tháp, chỉ số theo cấp, nâng cấp, hiệu ứng riêng | `js/data/towers.js` |
 | [design/enemies.md](./design/enemies.md) | Danh mục quái, chỉ số, thưởng, kỹ năng/hiệu ứng riêng | `js/data/enemies.js` |
+| [balance.md](./balance.md) | Phân tích cân bằng game, công thức chuẩn, các phát hiện & hướng dẫn `/balance` | `js/data/balance/`, `balance/` |
 | [architecture.md](./architecture.md) | Kiến trúc thư mục code, luồng phụ thuộc & hướng mở rộng nhiều màn | `js/` |
 | [rules.md](./rules.md) | Quy tắc code, quy tắc tài liệu & chuẩn Commit Message | — |
 | [glossary.md](./glossary.md) | Bảng thuật ngữ chuẩn (HUD, Stage, Shop, Inspector...) để prompt & viết docs | — |

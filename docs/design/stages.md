@@ -17,7 +17,7 @@ Dự kiến mở rộng **1 → 100 màn** (`TOTAL_PLANNED_STAGES = 100`).
 | `baseHp`, `startGold`, `maxWave` | `number` | Máu thành, vàng khởi đầu, tổng số đợt của màn |
 | `waypoints` | `[c, r][]` | Đường đi của quái |
 | `obstacles` | `{ seed, count, treeChance }` | Cây/đá chắn trên bản đồ |
-| `waveMod` | `object` | Hệ số độ khó: `hpScale`, `speedScale`, `countScale`, `spawnScale`, `rewardScale`, `fastFrom`, `tankFrom`, `bossEvery`, `doubleBossFrom` |
+| `waveMod` | `object` | Hệ số độ khó: `hpScale`, `speedScale`, `countScale`, `spawnScale`, `rewardScale`, `fastFrom`, `tankFrom`, `healerFrom`, `bossEvery`, `doubleBossFrom` |
 
 ## 3. Danh sách màn chơi (Bản BETA)
 

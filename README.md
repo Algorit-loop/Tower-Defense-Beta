@@ -2,27 +2,20 @@
 
 Game thủ thành 2D chạy trực tiếp trên trình duyệt bằng JavaScript thuần (ES Modules) và HTML5 Canvas. Không cần cài thư viện hay build.
 
-Đặt tháp dọc đường đi, chặn quái trước khi chúng chạm vào lâu đài. Sống sót qua **30 đợt** là thắng; hết **20 mạng** là thua.
+Đặt tháp dọc đường đi, chặn quái trước khi chúng chạm vào lâu đài. Hoàn thành toàn bộ số đợt của màn là thắng; hết máu thành (mạng) là thua (vd: Màn 1: **20 đợt / 20 mạng**, Màn 2: **30 đợt / 15 mạng**).
 
 ## Chạy game
 
-Game dùng ES Modules nên **phải chạy qua web server** (mở thẳng `index.html` sẽ không chạy).
+Game dùng ES Modules nên **phải chạy qua web server** (mở thẳng `index.html` sẽ không chạy). Dự án có sẵn script `server.py` (chạy nền, tự lưu PID, lắng nghe trên `0.0.0.0` để chơi qua mạng LAN):
 
 ```bash
-cd ~/tower-defense
-python3 -m http.server 8080 --bind 127.0.0.1     # tắt bằng Ctrl+C
+python server.py start 8080   # mặc định port 8080 nếu bỏ trống
+python server.py stop         # dừng server đang chạy
 ```
 
-Sau đó mở <http://localhost:8080>.
+Sau đó mở <http://localhost:8080> để chơi game, hoặc <http://localhost:8080/balance> để mở **Balance Studio** (trực quan hóa chỉ số, biểu đồ và kiểm tra cân bằng nhanh).
 
-Chạy nền / tắt:
-
-```bash
-nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/td-server.log 2>&1 &
-pkill -f "http.server 8080"
-```
-
-Muốn chơi trên máy khác cùng mạng LAN thì đổi sang `--bind 0.0.0.0` (hoặc bỏ `--bind 127.0.0.1`) và mở `http://<IP-máy>:8080`.
+> Muốn chơi trên máy khác cùng mạng LAN: mở `http://<IP-máy>:8080` (hoặc `/balance`).
 
 > Font (Paytone One, Chakra Petch, Be Vietnam Pro) tải từ Google Fonts; nếu không có mạng game vẫn chạy với font hệ thống.
 
@@ -45,6 +38,7 @@ Chi tiết về yêu cầu, cơ chế game, bảng chỉ số tháp/quái/đợt
 - [docs/01-overview.md](docs/01-overview.md) — Tổng quan & yêu cầu
 - [docs/02-mechanics.md](docs/02-mechanics.md) — Cơ chế game & hiệu ứng trạng thái
 - [docs/design/](docs/README.md#cấu-trúc-tài-liệu) — Bảng số liệu Màn chơi, Đợt quái, Tháp, Quái vật
+- [docs/balance.md](docs/balance.md) — Phân tích cân bằng game, công thức chuẩn & hướng dẫn `/balance`
 - [docs/architecture.md](docs/architecture.md) — Kiến trúc thư mục & luồng phụ thuộc 1 chiều
 - [docs/rules.md](docs/rules.md) — Quy tắc code, tài liệu & chuẩn Commit Message
 - [docs/roadmap.md](docs/roadmap.md) — Lộ trình phát triển

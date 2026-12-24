@@ -13,9 +13,10 @@
 | Tổng quái (trừ Boss) | `round((8 + floor(n * 2.8 + n^2 * 0.08)) * countScale)` | 68 | 85 |
 | Tỉ lệ `fast` | `0` (`n < fastFrom`), `round(total * 0.25)` | 17 | 21 |
 | Tỉ lệ `tank` | `0` (`n < tankFrom`), `round(total * 0.22)` | 15 | 19 |
+| Tỉ lệ `healer` | `0` (`n < healerFrom`), `max(1, round(total * 0.12))` | 8 | 10 |
 | Số lượng `boss` | `n % bossEvery === 0` → `1`, từ `doubleBossFrom` tăng thêm mỗi 10 đợt (`2`, `3`...) | 1 | 2 |
 | Hệ số máu quái | `ENEMIES[type].hp * hpScale` (không đổi giữa các đợt trong cùng màn) | ×1.00 | ×1.28 |
-| Nhịp sinh quái | `max(0.10, (0.72 - n * 0.025) * spawnScale)` giây | 0.35s | 0.29s |
+| Nhịp sinh quái | `max(0.10, (0.72 - n * 0.025) * spawnScale)` giây | 0.345s | 0.29s |
 | Thưởng dọn đợt | `round((15 + n * 2) * rewardScale)` vàng | +45 | +41 |
 
 ## 3. Hướng mở rộng cho nhiều màn `[Dự kiến]`

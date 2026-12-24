@@ -22,6 +22,7 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 | **Inspector** | Bảng quản lý tháp đã xây (chỉ số, ưu tiên mục tiêu, nâng cấp, bán) | `js/ui/inspector.js` (`#inspector`) |
 | **Toast** | Thông báo ngắn hiện giữa phía trên bản đồ (vd: `Không đủ vàng!`) | `js/ui/hud.js` (`#toast`) |
 | **Game Over Overlay** | Màn hình thắng/thua kèm nút `Chơi lại` / `Chọn màn khác` | `js/ui/hud.js` (`#overlay`) |
+| **Balance Studio** | Trang web công cụ cân bằng (`/balance`): biểu đồ, bảng chỉ số, Balance Audit & What-If | `balance/` |
 
 ---
 
@@ -41,7 +42,7 @@ Dùng đúng các tên gọi này khi **viết tài liệu** hoặc **prompt** �
 | **Target Mode** | Chế độ ưu tiên mục tiêu (`first`, `strong`, `weak`, `close`) | `TARGET_MODES` trong `towers.js` |
 | **Lead Targeting** | Cơ chế ngắm đón đầu (đạn không tự đuổi theo quái) | `fire()` trong `js/logic/towers.js` |
 | **Splash (AoE)** | Sát thương nổ lan quanh điểm ngắm | `js/logic/combat.js` |
-| **Status Effect** | Hiệu ứng trạng thái (`slow`, `burn`; sau này: `stun`, `armor`) | `js/logic/combat.js` |
+| **Status Effect** | Hiệu ứng trạng thái (`slow`, `burn`; sau này: `stun`, `armor`, `magicRes`) | `js/logic/combat.js` |
 | **FX / Sprite** | Hình vẽ thực thể (tháp/quái) & hiệu ứng hình ảnh (hạt nổ, chữ bay) | `js/render/`, `js/logic/effects.js` |
 
 ---

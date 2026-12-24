@@ -17,7 +17,7 @@
 ## Mốc 3 — Hệ thống nhiều màn & Hiệu ứng (v1.1+)
 - [x] Refactor `map.js` → `stages.js` và `path.js` hỗ trợ `loadMap(stage)`.
 - [x] Thêm màn hình chọn màn (Stage Select) với 2 màn BETA (Thường & Khó), máu thành, vàng đầu và độ khó riêng.
-- [ ] Tách `logic/statusEffects.js` để hỗ trợ thêm hiệu ứng (`dot`, `stun`, `armor`, `immune`).
+- [ ] Tách `logic/statusEffects.js` để hỗ trợ thêm hiệu ứng (`dot`, `stun`, `armor`, `magicRes`, `immune`) và hệ thống khắc chế Giáp / Kháng phép (tham khảo Kingdom Rush — xem chi tiết ở `docs/balance.md`).
 - [ ] Thêm 1–2 loại tháp mới và 1–2 loại quái có kỹ năng riêng.
 
 ## Mốc 4 — Đa thiết bị & Cộng đồng nội bộ (v1.2+)
