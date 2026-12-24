@@ -4,7 +4,7 @@
 export const BALANCE_S2 = {
   id: 's2',
   name: 'Mùa 2',
-  desc: 'Giảm nhẹ chỉ số Cung thủ, Đại bác và Bắn tỉa để cân bằng khi ra mắt Súng phun lửa.',
+  desc: 'Giảm nhẹ chỉ số Cung thủ, Đại bác, Bắn tỉa và điều chỉnh lại đường cong giá/sát thương Phun lửa.',
   towers: {
     arrow: {
       cost: 55,
@@ -31,6 +31,20 @@ export const BALANCE_S2 = {
         { dmg: 112, rate: 2.22 },
         { dmg: 145, rate: 2.10 },
         { dmg: 185, rate: 1.95 },
+      ],
+    },
+    flamethrower: {
+      cost: 175,
+      levels: [
+        { dmg: 8,  rate: .72, burnDps: 4, burnT: 2.4 },
+        { dmg: 9,  rate: .72, burnDps: 5, burnT: 2.6 },
+        { dmg: 10, rate: .70, burnDps: 6, burnT: 2.8 },
+        { dmg: 11, rate: .68, burnDps: 7, burnT: 3.0 },
+      ],
+      upgrades: [
+        { cost: 150 },
+        { cost: 220 },
+        { cost: 320 },
       ],
     },
   },
