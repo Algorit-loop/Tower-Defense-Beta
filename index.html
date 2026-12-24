@@ -51,6 +51,7 @@
             <h2 id="ot"></h2>
             <div class="sub" id="os"></div>
             <div class="over-actions">
+              <button class="primary" id="next-stage" hidden>▶ Màn tiếp theo</button>
               <button class="primary" id="restart">🔄 Chơi lại</button>
               <button id="over-stages">🗺️ Chọn màn khác</button>
             </div>
@@ -198,11 +199,12 @@
     <div class="stage-modal">
       <div class="stage-modal-head">
         <div>
-          <div class="badge">BETA · CHỌN MÀN CHƠI</div>
+          <div class="badge">BETA · 10 MÀN CHIẾN DỊCH</div>
           <h2>🗺️ Danh sách màn chơi</h2>
         </div>
         <button id="close-stages" hidden>✕ Quay lại trận</button>
       </div>
+      <div id="stage-filters" class="stage-filters"></div>
       <div id="stage-grid" class="stage-grid"></div>
     </div>
   </div>

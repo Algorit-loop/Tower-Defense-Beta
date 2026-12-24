@@ -4,7 +4,8 @@ import { TILE, W } from '../config.js';
 import { S } from '../core/state.js';
 import { placeTower, selectTower, clearSelection, towerAt } from '../logic/towers.js';
 import { startWave } from '../logic/waves.js';
-import { restart, togglePause, cycleSpeed } from '../logic/game.js';
+import { getNextStage } from '../data/stages.js';
+import { restart, selectStage, togglePause, cycleSpeed } from '../logic/game.js';
 import { openStageSelect } from './stageSelect.js';
 import { $ } from './dom.js';
 
@@ -38,4 +39,11 @@ export function bindInput(canvas) {
   $('pause').onclick = togglePause;
   $('speed').onclick = cycleSpeed;
   $('restart').onclick = restart;
+  const nextStageBtn = $('next-stage');
+  if (nextStageBtn) {
+    nextStageBtn.onclick = () => {
+      const nextSt = getNextStage(S.stageId);
+      if (nextSt) selectStage(nextSt.id);
+    };
+  }
 }

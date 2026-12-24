@@ -3,6 +3,7 @@
 import { S } from '../core/state.js';
 import { on } from '../core/events.js';
 import { ENEMIES } from '../data/enemies.js';
+import { getNextStage } from '../data/stages.js';
 import { composition } from '../data/waves.js';
 import { $, setText } from './dom.js';
 
@@ -22,11 +23,25 @@ on('gameover', win => {
   const st = S.stage;
   $('ot').textContent = win ? '🏆 Chiến thắng!' : '💀 Thất bại';
   $('os').textContent = (win
-    ? `Hoàn thành Màn ${st.num} (${st.diffLabel}) · Vượt qua cả ${S.maxWave} đợt`
-    : `Màn ${st.num} (${st.diffLabel}) · Dừng ở đợt ${S.wave}/${S.maxWave}`) + ` · Hạ ${S.kills} quái`;
+    ? `Hoàn thành Màn ${st.num}: ${st.name} (${st.diffLabel}) · Vượt qua cả ${S.maxWave} đợt`
+    : `Màn ${st.num}: ${st.name} (${st.diffLabel}) · Dừng ở đợt ${S.wave}/${S.maxWave}`) + ` · Hạ ${S.kills} quái`;
+  const nextBtn = $('next-stage');
+  const restartBtn = $('restart');
+  const nextSt = win ? getNextStage(st.id) : null;
+  if (nextBtn) {
+    nextBtn.hidden = !nextSt;
+    if (nextSt) nextBtn.textContent = `▶ Sang Màn ${nextSt.num}: ${nextSt.name}`;
+  }
+  if (restartBtn) restartBtn.classList.toggle('primary', !nextSt);
   $('overlay').style.display = 'flex';
 });
-on('reset', () => { $('overlay').style.display = 'none'; });
+on('reset', () => {
+  $('overlay').style.display = 'none';
+  const nextBtn = $('next-stage');
+  const restartBtn = $('restart');
+  if (nextBtn) nextBtn.hidden = true;
+  if (restartBtn) restartBtn.classList.add('primary');
+});
 
 // ---------- Xem trước đợt kế tiếp (hiển thị bên cột phải) ----------
 let previewKey;
@@ -54,7 +69,9 @@ export function updateHud() {
   setText('maxwave', S.maxWave);
   setText('foes', foesLeft);
 
+  $('stagechip').classList.toggle('easy', S.stage.difficulty === 'easy');
   $('stagechip').classList.toggle('hard', S.stage.difficulty === 'hard');
+  $('stagechip').classList.toggle('extreme', S.stage.difficulty === 'extreme');
   $('lifechip').classList.toggle('low', S.lives <= 5);
   $('foeschip').classList.toggle('active', foesLeft > 0);
 
