@@ -7,25 +7,30 @@ import { on } from '../core/events.js';
 import { TOWERS } from '../data/towers.js';
 import { lvOf, cellError } from '../logic/towers.js';
 import { buildBackground } from './background.js';
-import { drawTower } from './towerSprites.js';
-import { drawEnemy } from './enemySprites.js';
+import { drawTower, drawEnemy } from '../../asset/index.js';
 
 let ctx, BG;
 
 export function initRenderer(canvas) {
-  canvas.width = W * RENDER_SCALE; canvas.height = H * RENDER_SCALE;
+  canvas.width = W * RENDER_SCALE;
+  canvas.height = H * RENDER_SCALE;
   ctx = canvas.getContext('2d');
   BG = buildBackground();
   on('stagechange', () => { BG = buildBackground(); });
 }
 
 function dashedRing(x, y, r, color, fill) {
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 5]);
+  ctx.stroke();
+  ctx.setLineDash([]);
 }
 
-function pillLabel(x, y, text, color, bg = 'rgba(10, 14, 28, .86)') {
+function pillLabel(x, y, text, color, bg = 'rgba(10, 14, 28, .88)') {
   ctx.save();
   ctx.font = '700 12px "Chakra Petch", "Be Vietnam Pro", system-ui';
   const tw = ctx.measureText(text).width;
@@ -35,158 +40,213 @@ function pillLabel(x, y, text, color, bg = 'rgba(10, 14, 28, .86)') {
   ctx.fillStyle = bg;
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 10);
+  ctx.fill();
+  ctx.stroke();
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, px + pw / 2, py + ph / 2 + .5);
+  ctx.fillText(text, px + pw / 2, py + ph / 2 + 0.5);
   ctx.restore();
 }
 
 export function draw() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(BG, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(BG, 0, 0);
   ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
   const h = S.hover, t0 = S.t;
 
-  // lưới gợi ý khi đang chọn tháp để đặt
+  // Lưới gợi ý nhẹ khi đang chọn tháp để đặt
   if (S.selType && h) {
-    ctx.strokeStyle = 'rgba(255, 255, 255, .11)'; ctx.lineWidth = 1;
-    for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c * TILE, 0); ctx.lineTo(c * TILE, H); ctx.stroke(); }
-    for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * TILE); ctx.lineTo(W, r * TILE); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255, 255, 255, .12)';
+    ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c++) {
+      ctx.beginPath(); ctx.moveTo(c * TILE, 0); ctx.lineTo(c * TILE, H); ctx.stroke();
+    }
+    for (let r = 0; r <= ROWS; r++) {
+      ctx.beginPath(); ctx.moveTo(0, r * TILE); ctx.lineTo(W, r * TILE); ctx.stroke();
+    }
   }
 
-  // vòng tầm bắn của tháp đang chọn + xem trước khi nâng cấp
+  // Vòng tầm bắn của tháp đang chọn + xem trước khi nâng cấp
   const sel = S.selTower;
   if (sel) {
     const lv = lvOf(sel), nx = TOWERS[sel.type].levels[sel.level];
-    dashedRing(sel.x, sel.y, lv.range, '#fbbf24', 'rgba(251, 191, 36, .1)');
-    // khung sáng quanh ô tháp đang chọn
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
-    ctx.strokeRect(sel.c * TILE + 2, sel.r * TILE + 2, TILE - 4, TILE - 4);
+    dashedRing(sel.x, sel.y, lv.range, '#fbbf24', 'rgba(251, 191, 36, .11)');
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(sel.c * TILE + 2, sel.r * TILE + 2, TILE - 4, TILE - 4, 8);
+    ctx.stroke();
     if (S.previewUpgrade && nx && nx.range !== lv.range) {
       dashedRing(sel.x, sel.y, nx.range, '#4ade80', 'rgba(74, 222, 128, .12)');
       pillLabel(sel.x, sel.y - nx.range - 6, `Tầm ${lv.range} → ${nx.range}`, '#4ade80');
     }
   }
 
-  // bản xem trước khi đặt tháp mới
+  // Bản xem trước khi đặt tháp mới
   if (S.selType && h) {
     const err = cellError(h.c, h.r);
-    ctx.fillStyle = err ? 'rgba(239, 68, 68, .42)' : 'rgba(255, 255, 255, .22)';
-    ctx.fillRect(h.c * TILE, h.r * TILE, TILE, TILE);
+    ctx.fillStyle = err ? 'rgba(239, 68, 68, .40)' : 'rgba(74, 222, 128, .22)';
+    ctx.beginPath();
+    ctx.roundRect(h.c * TILE + 2, h.r * TILE + 2, TILE - 4, TILE - 4, 8);
+    ctx.fill();
     if (!err) {
-      const x = (h.c + .5) * TILE, y = (h.r + .5) * TILE;
-      dashedRing(x, y, TOWERS[S.selType].levels[0].range, 'rgba(255, 255, 255, .8)', 'rgba(255, 255, 255, .09)');
-      drawTower(ctx, S.selType, x, y, 1, -Math.PI / 2, 0, t0, .78);
+      const x = (h.c + 0.5) * TILE, y = (h.r + 0.5) * TILE;
+      dashedRing(x, y, TOWERS[S.selType].levels[0].range, 'rgba(255, 255, 255, .82)', 'rgba(255, 255, 255, .09)');
+      drawTower(ctx, S.selType, x, y, 1, -Math.PI / 2, 0, t0, 0.80);
     } else {
-      ctx.strokeStyle = 'rgba(254, 202, 202, .85)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(254, 202, 202, .9)';
+      ctx.lineWidth = 2.2;
       const x0 = h.c * TILE + 12, y0 = h.r * TILE + 12, x1 = (h.c + 1) * TILE - 12, y1 = (h.r + 1) * TILE - 12;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.moveTo(x1, y0); ctx.lineTo(x0, y1); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1, y0); ctx.lineTo(x0, y1);
+      ctx.stroke();
     }
   } else if (h && !S.selType) {
     const hov = S.towers.find(t => t.c === h.c && t.r === h.r);
     if (hov && hov !== sel) {
-      ctx.fillStyle = 'rgba(255, 255, 255, .15)';
-      ctx.fillRect(h.c * TILE, h.r * TILE, TILE, TILE);
+      ctx.fillStyle = 'rgba(255, 255, 255, .14)';
+      ctx.beginPath();
+      ctx.roundRect(h.c * TILE + 2, h.r * TILE + 2, TILE - 4, TILE - 4, 8);
+      ctx.fill();
     }
   }
 
-  // tháp & quái (sắp xếp theo Y để chồng lớp tự nhiên)
-  for (const t of S.towers) drawTower(ctx, t.type, t.x, t.y, t.level, t.angle, t.recoil, t0);
-  for (const e of [...S.enemies].sort((a, b) => a.y - b.y)) drawEnemy(ctx, e, t0);
+  // Vẽ tháp & quái sắp xếp theo trục Y để có chiều sâu tự nhiên
+  const drawables = [];
+  for (const t of S.towers) drawables.push({ y: t.y, kind: 'tower', obj: t });
+  for (const e of S.enemies) drawables.push({ y: e.y, kind: 'enemy', obj: e });
+  drawables.sort((a, b) => a.y - b.y);
+  for (const item of drawables) {
+    if (item.kind === 'tower') {
+      const t = item.obj;
+      drawTower(ctx, t.type, t.x, t.y, t.level, t.angle, t.recoil, t0);
+    } else {
+      drawEnemy(ctx, item.obj, t0);
+    }
+  }
 
-  // đạn
+  // Đạn bay sắc nét kèm vệt sáng
   for (const s of S.shots) {
     if (s.type === 'cannon') {
-      const p = Math.min(1, s.travelled / s.aimDist), lift = Math.sin(p * Math.PI) * 18;
-      // bóng dưới đất
-      ctx.fillStyle = 'rgba(0, 0, 0, .34)';
-      ctx.beginPath(); ctx.ellipse(s.x, s.y + 3, 5.5 - p * 1.2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
-      // vệt khói nhẹ
-      ctx.fillStyle = 'rgba(255, 190, 110, .35)';
-      ctx.beginPath(); ctx.arc(s.x - Math.cos(s.ang) * 7, s.y - lift - Math.sin(s.ang) * 7, 3.2, 0, Math.PI * 2); ctx.fill();
-      // viên đạn pháo
-      ctx.fillStyle = '#181c24';
-      ctx.beginPath(); ctx.arc(s.x, s.y - lift, 5.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#9ca3af';
-      ctx.beginPath(); ctx.arc(s.x - 1.8, s.y - lift - 1.8, 1.9, 0, Math.PI * 2); ctx.fill();
+      const p = Math.min(1, s.travelled / s.aimDist);
+      const lift = Math.sin(p * Math.PI) * 20;
+      // Bóng dưới đất
+      ctx.fillStyle = 'rgba(0, 0, 0, .35)';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y + 3, 5.8 - p * 1.4, 2.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Vệt khói cam phía sau
+      ctx.fillStyle = 'rgba(255, 190, 110, .42)';
+      ctx.beginPath();
+      ctx.arc(s.x - Math.cos(s.ang) * 7, s.y - lift - Math.sin(s.ang) * 7, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      // Viên đạn đại bác
+      const cb = ctx.createRadialGradient(s.x - 2, s.y - lift - 2, 1, s.x, s.y - lift, 6.2);
+      cb.addColorStop(0, '#9ca3af');
+      cb.addColorStop(0.5, '#272c38');
+      cb.addColorStop(1, '#090b10');
+      ctx.fillStyle = cb;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y - lift, 6.1, 0, Math.PI * 2);
+      ctx.fill();
     } else if (s.type === 'arrow') {
-      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
-      ctx.strokeStyle = 'rgba(255, 255, 255, .3)'; ctx.lineWidth = 2;
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.ang);
+      ctx.strokeStyle = 'rgba(255, 255, 255, .34)';
+      ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-9, 0); ctx.stroke();
-      ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#8b5a2b';
+      ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(5, 0); ctx.stroke();
-      // lông đuôi tên
-      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-13, -3); ctx.moveTo(-10, 0); ctx.lineTo(-13, 3); ctx.stroke();
-      // đầu mũi tên
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-13.5, -3.2); ctx.moveTo(-10, 0); ctx.lineTo(-13.5, 3.2); ctx.stroke();
       ctx.fillStyle = '#f8fafc';
-      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3.2); ctx.lineTo(4, 3.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10.5, 0); ctx.lineTo(4, -3.4); ctx.lineTo(4, 3.4); ctx.closePath(); ctx.fill();
       ctx.restore();
     } else if (s.type === 'flamethrower') {
-      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
-      const trail = ctx.createLinearGradient(-22, 0, 6, 0);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.ang);
+      const trail = ctx.createLinearGradient(-24, 0, 7, 0);
       trail.addColorStop(0, 'rgba(239, 68, 68, 0)');
-      trail.addColorStop(.55, 'rgba(249, 115, 22, .75)');
+      trail.addColorStop(0.5, 'rgba(249, 115, 22, .85)');
       trail.addColorStop(1, '#fef08a');
-      ctx.strokeStyle = trail; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(6, 0); ctx.stroke();
-      // đầu mũi tên lửa sáng
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(7, 0); ctx.stroke();
       ctx.fillStyle = '#fff7ed';
-      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(4, -3.5); ctx.lineTo(4, 3.5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(11.5, 0); ctx.lineTo(4, -3.8); ctx.lineTo(4, 3.8); ctx.closePath(); ctx.fill();
       ctx.restore();
     } else if (s.type === 'sniper') {
-      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
-      const g = ctx.createLinearGradient(-36, 0, 6, 0);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.ang);
+      const g = ctx.createLinearGradient(-40, 0, 7, 0);
       g.addColorStop(0, 'rgba(192, 132, 252, 0)');
-      g.addColorStop(.6, 'rgba(233, 213, 255, .85)');
+      g.addColorStop(0.55, 'rgba(192, 132, 252, .85)');
       g.addColorStop(1, '#ffffff');
-      ctx.strokeStyle = g; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(6, 0); ctx.stroke();
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(7, 0); ctx.stroke();
+      ctx.fillStyle = '#38f9ff';
+      ctx.beginPath(); ctx.arc(6, 0, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else {
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9.5);
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 10.5);
       g.addColorStop(0, '#ffffff');
-      g.addColorStop(.4, '#7dd3fc');
+      g.addColorStop(0.4, '#7dd3fc');
       g.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 10.5, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  // hiệu ứng nổ & hạt
+  // Hiệu ứng nổ & hạt
   for (const f of S.fx) {
     const a = f.life / f.max;
     if (f.ring) {
-      const rad = f.r * (1 - .32 * a);
-      ctx.fillStyle = `rgba(${f.color}, ${.42 * a})`;
+      const rad = f.r * (1 - 0.30 * a);
+      ctx.fillStyle = `rgba(${f.color}, ${0.42 * a})`;
       ctx.strokeStyle = `rgba(255, 232, 165, ${a})`;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${.55 * a})`;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 * a})`;
       ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(f.x, f.y, rad * .65, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(f.x, f.y, rad * 0.65, 0, Math.PI * 2); ctx.stroke();
     } else {
       ctx.globalAlpha = a;
       ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.size * a + .6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.size * a + 0.7, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
   }
 
-  // chữ bay (sát thương, vàng, lên cấp)
-  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  // Chữ bay (sát thương, vàng, lên cấp)
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
   for (const x of S.texts) {
-    ctx.globalAlpha = Math.min(1, x.life / x.max * 1.7);
+    ctx.globalAlpha = Math.min(1, (x.life / x.max) * 1.7);
     ctx.font = '700 13.5px "Chakra Petch", "Be Vietnam Pro", system-ui';
-    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8, 12, 22, .85)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(8, 12, 22, .88)';
     ctx.strokeText(x.txt, x.x, x.y);
     ctx.fillStyle = x.color;
     ctx.fillText(x.txt, x.x, x.y);
   }
-  ctx.globalAlpha = 1; ctx.textAlign = 'start';
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'start';
 
-  // màn phủ tạm dừng
+  // Màn phủ tạm dừng
   if (S.paused && !S.over) {
     ctx.fillStyle = 'rgba(8, 12, 24, .58)';
     ctx.fillRect(0, 0, W, H);

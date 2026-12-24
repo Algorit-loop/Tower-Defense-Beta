@@ -1,5 +1,5 @@
 // Dữ liệu tháp gốc (Base). Bản vá cân bằng theo mùa được áp dụng tự động qua applyBalance().
-// Thêm tháp mới: thêm một mục ở BASE_TOWERS + vẽ sprite trong js/render/towerSprites.js.
+// Thêm tháp mới: thêm một mục ở BASE_TOWERS + vẽ sprite trong asset/sprites/towers.js.
 //
 //   cost       giá xây
 //   speed      tốc độ đạn (px/giây)

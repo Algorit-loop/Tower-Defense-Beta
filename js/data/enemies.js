@@ -1,5 +1,5 @@
 // Dữ liệu quái. Thêm quái mới: thêm một mục ở đây, rồi cho vào js/data/waves.js
-// (và vẽ riêng trong js/render/enemySprites.js nếu muốn hình dạng khác).
+// (và vẽ riêng trong asset/sprites/enemies.js nếu muốn hình dạng khác).
 //   hp      máu gốc (nhân theo hệ số màn chơi `hpScale`, không đổi giữa các đợt)
 //   speed   px/giây
 //   reward  vàng khi hạ
