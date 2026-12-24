@@ -1,4 +1,4 @@
-// Ứng dụng Balance Studio (/balance) — trực quan hóa, biểu đồ, kiểm tra cân bằng nhanh & What-If.
+// Ứng dụng Balance Studio (/balance): giao diện theo tab gọn gàng, trực quan và dễ hiểu.
 
 import {
   STAGES, SEASONS, ACTIVE_SEASON,
@@ -17,17 +17,36 @@ const TOWER_COLORS = {
 const $ = id => document.getElementById(id);
 
 const state = {
+  tab: 'overview',
   seasonId: ACTIVE_SEASON,
   stageId: STAGES[0].id,
   compareS1: false,
+  towerFilter: 'all',
+  waveFilter: 'all',
   wiTowerId: 'flamethrower',
   wiDraft: null,
 };
 
+let cachedRenderData = null;
+
+function switchTab(tabId) {
+  state.tab = tabId;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tabId;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+  });
+  // Vẽ lại biểu đồ ngay khi tab hiển thị để canvas lấy đúng kích thước thật.
+  if (cachedRenderData) renderVisibleCharts();
+}
+
 function initSelectors() {
   const seasonSel = $('seasonSelect');
   seasonSel.innerHTML = Object.values(SEASONS).map(s => {
-    const tag = s.id === ACTIVE_SEASON ? ' (Đang kích hoạt)' : '';
+    const tag = s.id === ACTIVE_SEASON ? ' (Đang chạy)' : '';
     return `<option value="${s.id}" ${s.id === state.seasonId ? 'selected' : ''}>${s.name}${tag}</option>`;
   }).join('');
 
@@ -50,9 +69,29 @@ function initSelectors() {
     renderAll();
   };
   $('btnAudit').onclick = () => {
+    switchTab('overview');
     renderAudit(true);
-    $('sec-audit').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  document.querySelectorAll('[data-tfilter]').forEach(btn => {
+    btn.onclick = () => {
+      state.towerFilter = btn.dataset.tfilter;
+      document.querySelectorAll('[data-tfilter]').forEach(b => b.classList.toggle('active', b === btn));
+      if (cachedRenderData) renderTowerTable(cachedRenderData.tAnalysis, cachedRenderData.s1Analysis);
+    };
+  });
+
+  document.querySelectorAll('[data-wfilter]').forEach(btn => {
+    btn.onclick = () => {
+      state.waveFilter = btn.dataset.wfilter;
+      document.querySelectorAll('[data-wfilter]').forEach(b => b.classList.toggle('active', b === btn));
+      if (cachedRenderData) renderWaveTable(cachedRenderData.stageData);
+    };
+  });
 }
 
 function setLegend(el, items) {
@@ -65,33 +104,29 @@ function renderKPIs(season, stageData, audit) {
   const { stage, pathLen, enemies, summary } = stageData;
   const normal = enemies.find(e => e.id === 'normal');
   const boss = enemies.find(e => e.id === 'boss');
-  const scoreCls = audit.score >= 80 ? 'score-good' : audit.score >= 60 ? 'score-mid' : 'score-bad';
+
+  $('activeSeasonPill').textContent = `${season.name} · Màn ${stage.num}`;
 
   $('kpiGrid').innerHTML = `
     <div class="kpi">
-      <div class="kpi-label">Mùa đang xem</div>
-      <div class="kpi-value">${season.name}</div>
-      <div class="kpi-sub">${season.id === ACTIVE_SEASON ? 'Đang chạy trong game' : 'Chế độ xem trước'}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Đường đi · Màn ${stage.num}</div>
+      <div class="kpi-label">Chiều dài đường cong</div>
       <div class="kpi-value">${Math.round(pathLen)} px</div>
-      <div class="kpi-sub">Thường: ${normal.travelTime.toFixed(1)}s · Boss: ${boss.travelTime.toFixed(1)}s</div>
+      <div class="kpi-sub">Quái thường đi ${normal.travelTime.toFixed(1)}s · Boss đi ${boss.travelTime.toFixed(1)}s</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Tổng vàng (${stage.maxWave} đợt)</div>
-      <div class="kpi-value">${summary.totalGold.toLocaleString()} g</div>
-      <div class="kpi-sub">Khởi đầu: ${stage.startGold}g · Máu thành: ${stage.baseHp}</div>
+      <div class="kpi-label">Tổng kinh tế (${stage.maxWave} đợt)</div>
+      <div class="kpi-value">${summary.totalGold.toLocaleString()} vàng</div>
+      <div class="kpi-sub">Vàng khởi đầu ${stage.startGold} · Máu thành ${stage.baseHp}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Đỉnh áp lực HPS</div>
+      <div class="kpi-label">Áp lực cao nhất</div>
       <div class="kpi-value">${Math.round(summary.maxHps)} HP/s</div>
-      <div class="kpi-sub">Power Ratio: ${summary.minPowerRatio.toFixed(2)}× → ${summary.maxPowerRatio.toFixed(2)}×</div>
+      <div class="kpi-sub">Tỉ lệ sức mạnh từ ${summary.minPowerRatio.toFixed(2)}× tới ${summary.maxPowerRatio.toFixed(2)}×</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Điểm cân bằng nhanh</div>
-      <div class="kpi-value"><span class="score-badge ${scoreCls}" style="font-size:18px;padding:2px 10px">${audit.score}/100</span></div>
-      <div class="kpi-sub">${audit.counts.pass} đạt · ${audit.counts.warn} cảnh báo · ${audit.counts.fail} lỗi</div>
+      <div class="kpi-label">Tình trạng cân bằng</div>
+      <div class="kpi-value">${audit.score} / 100</div>
+      <div class="kpi-sub">${audit.counts.pass} đạt · ${audit.counts.warn} cảnh báo · ${audit.counts.fail} cần sửa</div>
     </div>
   `;
 }
@@ -102,23 +137,31 @@ function renderAudit(flash = false) {
   const audit = runBalanceAudit(state.seasonId, stage, towers, enemies);
 
   const badge = $('auditScore');
+  const fill = $('auditScoreFill');
+  const cls = audit.score >= 80 ? 'score-good' : audit.score >= 60 ? 'score-mid' : 'score-bad';
   badge.textContent = `${audit.score} / 100`;
-  badge.className = 'score-badge ' + (audit.score >= 80 ? 'score-good' : audit.score >= 60 ? 'score-mid' : 'score-bad');
+  badge.className = 'score-badge ' + cls;
+
+  fill.style.width = `${audit.score}%`;
+  fill.style.background = audit.score >= 80 ? '#22c55e' : audit.score >= 60 ? '#f59e0b' : '#ef4444';
 
   const now = new Date().toLocaleTimeString('vi-VN');
   $('auditMeta').innerHTML = `
     <span class="badge badge-pass">✔ ${audit.counts.pass} Đạt</span>
     <span class="badge badge-warn">▲ ${audit.counts.warn} Cảnh báo</span>
     <span class="badge badge-fail">✖ ${audit.counts.fail} Lỗi</span>
-    <span>Kiểm tra lúc ${now} · Mùa <code>${state.seasonId}</code> · <code>${stage.id}</code></span>
+    <span>Cập nhật ${now}</span>
   `;
 
   $('auditList').innerHTML = audit.findings.map(f => {
-    const label = f.status === 'pass' ? 'ĐẠT' : f.status === 'warn' ? 'CẢNH BÁO' : 'LỖI';
+    const label = f.status === 'pass' ? 'Đạt' : f.status === 'warn' ? 'Cảnh báo' : 'Cần sửa';
     return `
       <div class="audit-item ${f.status}">
         <div class="audit-item-top">
-          <span class="audit-item-title">[${f.category}] ${f.title}</span>
+          <div>
+            <div class="audit-cat">${f.category}</div>
+            <div class="audit-item-title">${f.title}</div>
+          </div>
           <span class="badge badge-${f.status}">${label}: ${f.metric}</span>
         </div>
         <div class="audit-item-detail">${f.detail}</div>
@@ -134,11 +177,10 @@ function renderAudit(flash = false) {
   return audit;
 }
 
-function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
+function renderTowerCharts(tAnalysis, s1Analysis) {
   const ids = Object.keys(tAnalysis.byId);
   const labels = ['Lv 1', 'Lv 2', 'Lv 3', 'Lv 4'];
 
-  // Chart 1: DPS/Gold curve
   const dpgSeries = [];
   for (const id of ids) {
     const t = tAnalysis.byId[id];
@@ -147,7 +189,7 @@ function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
       color: TOWER_COLORS[id] || '#94a3b8',
       data: t.levels.map(l => l.dpsPerGold),
       dots: true,
-      format: v => v.toFixed(3) + ' DPS/G',
+      format: v => v.toFixed(3) + ' DPS/vàng',
     });
     if (state.compareS1 && state.seasonId !== 's1' && s1Analysis.byId[id]) {
       dpgSeries.push({
@@ -156,7 +198,7 @@ function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
         data: s1Analysis.byId[id].levels.map(l => l.dpsPerGold),
         dashed: true,
         width: 1.4,
-        format: v => v.toFixed(3) + ' DPS/G',
+        format: v => v.toFixed(3) + ' DPS/vàng',
       });
     }
   }
@@ -164,11 +206,10 @@ function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
   drawLineChart($('chartTowerDpg'), $('ttTowerDpg'), {
     labels,
     series: dpgSeries,
-    yLabel: 'DPS / Gold (càng cao càng lời vàng)',
+    yLabel: 'DPS / Vàng',
     yDecimals: 2,
   });
 
-  // Chart 2: Total DPS by level
   const dpsSeries = [0, 1, 2, 3].map(lvIdx => ({
     name: `Lv ${lvIdx + 1}`,
     color: ['#38bdf8', '#22c55e', '#f59e0b', '#ef4444'][lvIdx],
@@ -182,10 +223,23 @@ function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
     yLabel: 'Tổng DPS tối đa',
     yDecimals: 0,
   });
+}
 
-  // Table
+function renderTowerTable(tAnalysis, s1Analysis) {
+  const allBtn = document.querySelector('[data-tfilter="all"]');
+  if (allBtn) allBtn.textContent = `Tất cả (${tAnalysis.rows.length})`;
+  let rows = tAnalysis.rows;
+  if (state.towerFilter === 'lv1') rows = rows.filter(r => r.level === 1);
+  else if (state.towerFilter === 'lv4') rows = rows.filter(r => r.level === 4);
+  else if (state.towerFilter === 'inverted') rows = rows.filter(r => r.inverted);
+
   const tbody = $('towerTable').querySelector('tbody');
-  tbody.innerHTML = tAnalysis.rows.map(r => {
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="13" class="empty-row">Không có dòng nào phù hợp bộ lọc hiện tại.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
     const s1Row = s1Analysis.byId[r.id]?.levels[r.level - 1];
     let diffHtml = '';
     if (state.seasonId !== 's1' && s1Row && Math.abs(r.dpsPerGold - s1Row.dpsPerGold) > 0.001) {
@@ -219,15 +273,14 @@ function renderTowerChartsAndTable(tAnalysis, s1Analysis) {
   }).join('');
 }
 
-function renderWaveChartsAndTable(stageData) {
+function renderWaveCharts(stageData) {
   const { waves } = stageData;
   const labels = waves.map(w => 'W' + w.wave);
 
-  // Chart 3: HPS, Required DPS vs Est Player DPS
   const waveDpsSeries = [
-    { name: 'Est. Player DPS (từ vàng)', color: '#22c55e', data: waves.map(w => w.estPlayerDps), width: 2.6, format: v => Math.round(v) + ' DPS' },
-    { name: 'Wave HPS (HP/s ra)', color: '#ef4444', data: waves.map(w => w.hps), width: 2.2, format: v => Math.round(v) + ' HP/s' },
-    { name: 'Required DPS (duy trì)', color: '#f59e0b', data: waves.map(w => w.requiredDps), dashed: true, width: 2, format: v => Math.round(v) + ' DPS' },
+    { name: 'DPS đội hình ước tính', color: '#22c55e', data: waves.map(w => w.estPlayerDps), width: 2.6, format: v => Math.round(v) + ' DPS' },
+    { name: 'Áp lực đợt (HPS)', color: '#ef4444', data: waves.map(w => w.hps), width: 2.2, format: v => Math.round(v) + ' HP/s' },
+    { name: 'DPS tối thiểu cần có', color: '#f59e0b', data: waves.map(w => w.requiredDps), dashed: true, width: 2, format: v => Math.round(v) + ' DPS' },
   ];
   setLegend($('legendWaveDps'), waveDpsSeries);
   drawLineChart($('chartWaveDps'), $('ttWaveDps'), {
@@ -237,7 +290,6 @@ function renderWaveChartsAndTable(stageData) {
     yDecimals: 0,
   });
 
-  // Chart 4: Power Ratio & Boss Path %
   const bossSeries = [
     {
       name: 'Boss % đường sống sót',
@@ -248,7 +300,7 @@ function renderWaveChartsAndTable(stageData) {
       format: v => v.toFixed(0) + '% đường',
     },
     {
-      name: 'Power Ratio (×100%)',
+      name: 'Tỉ lệ sức mạnh (×100%)',
       color: '#38bdf8',
       data: waves.map(w => Math.min(400, w.powerRatio * 100)),
       width: 2,
@@ -259,15 +311,14 @@ function renderWaveChartsAndTable(stageData) {
   drawLineChart($('chartBossPath'), $('ttBossPath'), {
     labels,
     series: bossSeries,
-    yLabel: '% (Boss đường & Power×100)',
+    yLabel: '%',
     yDecimals: 0,
     referenceLine: { value: 50, color: '#f59e0b', label: 'Ngưỡng 50% đường Boss' },
   });
 
-  // Chart 5: Economy vs Wave HP
   const econSeries = [
-    { name: 'Vàng tích lũy đầu đợt', color: '#fbbf24', data: waves.map(w => w.goldStart), width: 2.4, format: v => Math.round(v).toLocaleString() + ' g' },
-    { name: 'Tổng HP của đợt', color: '#f43f5e', data: waves.map(w => w.totalHp), width: 2.2, format: v => Math.round(v).toLocaleString() + ' HP' },
+    { name: 'Vàng tích luỹ đầu đợt', color: '#fbbf24', data: waves.map(w => w.goldStart), width: 2.4, format: v => Math.round(v).toLocaleString() + ' g' },
+    { name: 'Tổng máu của đợt', color: '#f43f5e', data: waves.map(w => w.totalHp), width: 2.2, format: v => Math.round(v).toLocaleString() + ' HP' },
   ];
   setLegend($('legendEconomy'), econSeries);
   drawLineChart($('chartEconomy'), $('ttEconomy'), {
@@ -276,9 +327,21 @@ function renderWaveChartsAndTable(stageData) {
     yLabel: 'Vàng / Tổng HP',
     yDecimals: 0,
   });
+}
 
-  // Wave table
+function renderWaveTable(stageData) {
+  let waves = stageData.waves;
+  if (state.waveFilter === 'boss') waves = waves.filter(w => w.isBossWave);
+  else if (state.waveFilter === 'alert') {
+    waves = waves.filter(w => (w.wave > 1 && w.hpsJump >= 2.2) || w.powerRatio < 0.8 || w.powerRatio >= 2.6);
+  }
+
   const tbody = $('waveTable').querySelector('tbody');
+  if (!waves.length) {
+    tbody.innerHTML = '<tr><td colspan="13" class="empty-row">Không có đợt nào nằm trong bộ lọc này.</td></tr>';
+    return;
+  }
+
   tbody.innerHTML = waves.map(w => {
     const jumpBadge = w.wave > 1 && w.hpsJump >= 2.2
       ? `<span class="badge badge-fail">×${w.hpsJump.toFixed(1)}</span>`
@@ -289,7 +352,7 @@ function renderWaveChartsAndTable(stageData) {
         ? `<span class="badge badge-warn">${w.powerRatio.toFixed(2)}×</span>`
         : `<span class="badge badge-pass">${w.powerRatio.toFixed(2)}×</span>`;
     const bossCell = w.bossPathPct === null
-      ? '—'
+      ? '<span class="muted">Không</span>'
       : w.bossPathPct < 50
         ? `<span class="badge badge-warn">${w.bossPathPct.toFixed(0)}%</span>`
         : `<span class="badge badge-info">${w.bossPathPct.toFixed(0)}%</span>`;
@@ -314,31 +377,49 @@ function renderWaveChartsAndTable(stageData) {
   }).join('');
 }
 
-function renderEnemyTable(stageData) {
+function renderEnemies(stageData) {
+  $('enemyCards').innerHTML = stageData.enemies.map(e => `
+    <div class="enemy-card">
+      <div class="enemy-card-head">
+        <div class="enemy-orb" style="background:${e.color}"></div>
+        <div>
+          <div class="enemy-card-name">${e.id === 'boss' ? '👑 ' : ''}${e.name}</div>
+          <div class="enemy-card-id">Mã: <code>${e.id}</code></div>
+        </div>
+      </div>
+      <div class="enemy-mini-stats">
+        <div class="enemy-mini-stat"><span>Máu màn</span><b>${Math.round(e.hp)} HP</b></div>
+        <div class="enemy-mini-stat"><span>Đi hết đường</span><b>${e.travelTime.toFixed(1)}s</b></div>
+        <div class="enemy-mini-stat"><span>Thưởng vàng</span><b>+${e.reward}g</b></div>
+        <div class="enemy-mini-stat"><span>Trừ mạng</span><b>${e.cost} mạng</b></div>
+      </div>
+    </div>
+  `).join('');
+
   const tbody = $('enemyTable').querySelector('tbody');
   tbody.innerHTML = stageData.enemies.map(e => {
     const note = e.healPerSec > 0
-      ? `Hồi ${e.healPerSec.toFixed(1)} HP/s (giảm 25% khi cháy)`
-      : e.id === 'fast' ? 'Dễ né đạn pháo bay chậm'
-      : e.id === 'boss' ? 'Xuất hiện mỗi 5 đợt'
-      : '—';
+      ? `Hồi ${e.healPerSec.toFixed(1)} HP/s (giảm 25% khi bị cháy)`
+      : e.id === 'fast' ? 'Tốc độ cao, dễ né đạn pháo bay chậm'
+      : e.id === 'tank' ? 'Máu dày, chịu sát thương tốt cho đội hình'
+      : e.id === 'boss' ? 'Xuất hiện định kỳ mỗi 5 đợt'
+      : 'Quái cơ bản làm nền cho đội hình';
     return `
       <tr>
-        <td><span class="tower-dot" style="background:${e.color}"></span><b>${e.name}</b> (<code>${e.id}</code>)</td>
+        <td><span class="tower-dot" style="background:${e.color}"></span><b>${e.name}</b></td>
         <td class="num">${e.baseHp}</td>
         <td class="num"><b>${Math.round(e.hp)}</b></td>
         <td class="num">${e.speed.toFixed(1)}</td>
         <td class="num">${e.travelTime.toFixed(1)}s</td>
-        <td class="num">${e.reward}g</td>
+        <td class="num">+${e.reward}g</td>
         <td class="num">${e.hpPerGold.toFixed(1)}</td>
-        <td class="num">-${e.cost}</td>
+        <td class="num">${e.cost}</td>
         <td>${note}</td>
       </tr>
     `;
   }).join('');
 }
 
-// ---------- Matchup Calculator ----------
 function initMatchup(tAnalysis, stageData) {
   const tSel = $('muTower');
   const eSel = $('muEnemy');
@@ -360,11 +441,11 @@ function initMatchup(tAnalysis, stageData) {
     const m = calcMatchup(tRow, enemy, targets);
     $('muResult').innerHTML = `
       <div class="mu-stat"><div class="lbl">DPS lên 1 mục tiêu</div><div class="val">${m.perTargetDps.toFixed(1)}</div></div>
-      <div class="mu-stat"><div class="lbl">Tổng DPS (${m.effectiveTargets} MT)</div><div class="val">${m.multiTargetDps.toFixed(1)}</div></div>
+      <div class="mu-stat"><div class="lbl">Tổng DPS (${m.effectiveTargets} mục tiêu)</div><div class="val">${m.multiTargetDps.toFixed(1)}</div></div>
       <div class="mu-stat"><div class="lbl">Thời gian hạ (TTK)</div><div class="val">${m.ttk.toFixed(2)}s</div></div>
-      <div class="mu-stat"><div class="lbl">% đường quái đi được</div><div class="val">${m.pathPct.toFixed(1)}%</div></div>
-      <div class="mu-stat"><div class="lbl">Số phát bắn (đạn thường)</div><div class="val">${m.shots} phát</div></div>
-      <div class="mu-stat"><div class="lbl">Sát thương dư (Overkill)</div><div class="val">${Math.round(m.overkill)} HP</div></div>
+      <div class="mu-stat"><div class="lbl">Quái đi được</div><div class="val">${m.pathPct.toFixed(1)}% đường</div></div>
+      <div class="mu-stat"><div class="lbl">Số phát bắn</div><div class="val">${m.shots} phát</div></div>
+      <div class="mu-stat"><div class="lbl">Sát thương dư</div><div class="val">${Math.round(m.overkill)} HP</div></div>
     `;
   };
 
@@ -375,7 +456,6 @@ function initMatchup(tAnalysis, stageData) {
   update();
 }
 
-// ---------- What-If Sandbox ----------
 function initWhatIf(towers) {
   const sel = $('wiTower');
   sel.innerHTML = Object.entries(towers).map(([id, t]) =>
@@ -410,18 +490,22 @@ function initWhatIf(towers) {
       const dpg = totalDps / Math.max(1, spent);
       const inverted = prevDpg !== null && dpg > prevDpg + 1e-6;
       prevDpg = dpg;
+      const tag = i === 0
+        ? '<span class="badge badge-info">Gốc</span>'
+        : inverted
+          ? '<span class="badge badge-fail">▲ Ngược chuẩn</span>'
+          : '<span class="badge badge-pass">▼ Đạt</span>';
       rows.push(
-        `Lv${i + 1}: vốn <b>${spent}g</b> · tổng DPS <b>${totalDps.toFixed(1)}</b> · DPS/G <b>${dpg.toFixed(3)}</b> ` +
-        (i === 0 ? '' : inverted ? '<span class="badge badge-fail">▲ Ngược</span>' : '<span class="badge badge-pass">▼ Đạt</span>')
+        `<div class="wi-preview-row"><span><b>Lv ${i + 1}</b> · Vốn <b>${spent}g</b> · Tổng DPS <b>${totalDps.toFixed(1)}</b> · DPS/Vàng <b>${dpg.toFixed(3)}</b></span>${tag}</div>`
       );
     }
-    $('wiPreview').innerHTML = rows.join('<br>');
+    $('wiPreview').innerHTML = rows.join('');
   };
 
   const renderEditor = () => {
     const d = state.wiDraft;
     const html = [
-      `<div class="wi-row wi-header"><span>Cấp</span><span>Giá (g)</span><span>DMG</span><span>Rate (s)</span><span>Burn DPS</span></div>`,
+      `<div class="wi-row wi-header"><span>Cấp</span><span>Giá (g)</span><span>Sát thương</span><span>Tốc (s)</span><span>Đốt / giây</span></div>`,
     ];
     for (let i = 0; i < d.levels.length; i++) {
       const lv = d.levels[i];
@@ -474,14 +558,23 @@ function initWhatIf(towers) {
       `\n  ],\n},`;
     try {
       await navigator.clipboard.writeText(snippet);
-      $('btnWiCopy').textContent = 'Đã copy!';
-      setTimeout(() => { $('btnWiCopy').textContent = 'Copy Patch JS'; }, 1400);
+      $('btnWiCopy').textContent = 'Đã sao chép!';
+      setTimeout(() => { $('btnWiCopy').textContent = 'Sao chép Patch'; }, 1400);
     } catch {
-      prompt('Copy đoạn patch bên dưới:', snippet);
+      prompt('Sao chép đoạn patch bên dưới:', snippet);
     }
   };
 
   renderEditor();
+}
+
+function renderVisibleCharts() {
+  if (!cachedRenderData) return;
+  if (state.tab === 'towers') {
+    renderTowerCharts(cachedRenderData.tAnalysis, cachedRenderData.s1Analysis);
+  } else if (state.tab === 'waves') {
+    renderWaveCharts(cachedRenderData.stageData);
+  }
 }
 
 function renderAll() {
@@ -493,15 +586,18 @@ function renderAll() {
   const s1Analysis = analyzeTowers(s1Data.towers);
   const stageData = analyzeStage(stage, enemies, towers);
 
+  cachedRenderData = { tAnalysis, s1Analysis, stageData };
+
   const audit = renderAudit(false);
   renderKPIs(season, stageData, audit);
-  renderTowerChartsAndTable(tAnalysis, s1Analysis);
-  renderWaveChartsAndTable(stageData);
-  renderEnemyTable(stageData);
+  renderTowerTable(tAnalysis, s1Analysis);
+  renderWaveTable(stageData);
+  renderEnemies(stageData);
   initMatchup(tAnalysis, stageData);
   initWhatIf(towers);
+  renderVisibleCharts();
 }
 
 initSelectors();
 renderAll();
-window.addEventListener('resize', () => renderAll());
+window.addEventListener('resize', () => renderVisibleCharts());

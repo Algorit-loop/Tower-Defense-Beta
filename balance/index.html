@@ -3,27 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Balance Studio — Tower Defense</title>
+  <title>Balance Studio | Tower Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <a href="../" class="back-link" title="Quay lại game">← Game</a>
-      <div>
-        <h1>Balance Studio</h1>
-        <p class="subtitle">Trực quan hóa chỉ số, biểu đồ &amp; kiểm tra cân bằng nhanh</p>
+      <a href="../" class="back-link" title="Quay lại game">← Về game</a>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>Balance Studio</h1>
+          <span id="activeSeasonPill" class="pill pill-accent">Mùa 2</span>
+        </div>
+        <p class="subtitle">Phân tích chỉ số tháp, đợt quái, kinh tế và kiểm tra cân bằng</p>
       </div>
     </div>
 
     <div class="controls">
       <label class="ctrl-group">
-        <span>Mùa cân bằng</span>
+        <span>Mùa</span>
         <select id="seasonSelect"></select>
       </label>
 
       <label class="ctrl-group">
-        <span>Màn chơi</span>
+        <span>Màn</span>
         <select id="stageSelect"></select>
       </label>
 
@@ -32,49 +38,96 @@
         <span>So sánh S1</span>
       </label>
 
-      <button id="btnAudit" class="btn-primary">⚡ Kiểm tra cân bằng nhanh</button>
+      <button id="btnAudit" class="btn-primary">⚡ Kiểm tra nhanh</button>
     </div>
   </header>
 
-  <nav class="subnav">
-    <a href="#sec-audit">1. Kiểm tra nhanh</a>
-    <a href="#sec-towers">2. Tháp &amp; DPS/Gold</a>
-    <a href="#sec-waves">3. Wave &amp; Kinh tế</a>
-    <a href="#sec-enemies">4. Quái vật</a>
-    <a href="#sec-sandbox">5. Đối đầu &amp; What-If</a>
+  <nav class="tabbar" role="tablist" aria-label="Khu vực phân tích">
+    <div class="tabbar-inner">
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">
+        <span class="tab-ic">📊</span> Tổng quan
+      </button>
+      <button class="tab-btn" data-tab="towers" role="tab" aria-selected="false">
+        <span class="tab-ic">🏰</span> Tháp
+      </button>
+      <button class="tab-btn" data-tab="waves" role="tab" aria-selected="false">
+        <span class="tab-ic">🌊</span> Đợt &amp; Kinh tế
+      </button>
+      <button class="tab-btn" data-tab="enemies" role="tab" aria-selected="false">
+        <span class="tab-ic">👾</span> Quái vật
+      </button>
+      <button class="tab-btn" data-tab="sandbox" role="tab" aria-selected="false">
+        <span class="tab-ic">🧪</span> Thử nghiệm
+      </button>
+    </div>
   </nav>
 
   <main class="container">
-    <!-- KPIs -->
-    <section class="kpi-grid" id="kpiGrid"></section>
+    <!-- TAB 1: TỔNG QUAN & KIỂM TRA NHANH -->
+    <section class="tab-panel active" id="panel-overview" role="tabpanel">
+      <div class="kpi-grid" id="kpiGrid"></div>
 
-    <!-- 1. Quick Balance Audit -->
-    <section class="card" id="sec-audit">
-      <div class="card-head">
-        <div>
-          <h2>1. Kiểm tra cân bằng nhanh (Balance Audit)</h2>
-          <p class="muted">Tự động rà soát đường cong DPS/Gold, tháp vượt trội, cú nhảy Wave HPS, lạm phát vàng và áp lực đầu game.</p>
+      <div class="card audit-card" id="sec-audit">
+        <div class="audit-hero">
+          <div class="audit-hero-left">
+            <span class="eyebrow">ĐÁNH GIÁ TỰ ĐỘNG</span>
+            <h2>Kiểm tra cân bằng nhanh</h2>
+            <p class="muted">Rà soát tự động hiệu quả vàng theo cấp, tháp quá mạnh, độ nhảy máu giữa các đợt và độ chặt kinh tế.</p>
+          </div>
+          <div class="score-panel">
+            <div class="score-panel-top">
+              <span class="score-label">Điểm tổng thể</span>
+              <span id="auditScore" class="score-badge">0 / 100</span>
+            </div>
+            <div class="score-bar"><div id="auditScoreFill" class="score-fill"></div></div>
+            <div id="auditMeta" class="audit-meta"></div>
+          </div>
         </div>
-        <div class="audit-score-wrap">
-          <span class="score-label">Điểm cân bằng</span>
-          <span id="auditScore" class="score-badge">—</span>
+        <div id="auditList" class="audit-list"></div>
+      </div>
+
+      <div class="quick-glossary card">
+        <div class="card-head compact">
+          <h3>Giải thích nhanh các chỉ số chính</h3>
+          <span class="muted">Đọc nhanh để hiểu các biểu đồ ở những tab kế tiếp</span>
+        </div>
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <b>DPS / Vàng</b>
+            <span>Sát thương mỗi giây đổi lấy từ 1 vàng. Nâng cấp lên cấp cao nên giảm nhẹ để ưu tiên tối ưu ô đất.</span>
+          </div>
+          <div class="glossary-item">
+            <b>HPS (Máu / giây)</b>
+            <span>Tổng lượng máu quái tràn vào mỗi giây trong một đợt. Giúp phát hiện các đợt bị tăng độ khó đột ngột.</span>
+          </div>
+          <div class="glossary-item">
+            <b>Power Ratio (×)</b>
+            <span>Tỉ lệ giữa sát thương ước tính của người chơi và sát thương tối thiểu cần để dọn sạch đợt quái.</span>
+          </div>
+          <div class="glossary-item">
+            <b>TTK (Thời gian hạ)</b>
+            <span>Số giây cần để 1 tháp tiêu diệt 1 quái vật. So với thời gian đi hết đường để biết quái có lọt hay không.</span>
+          </div>
         </div>
       </div>
-      <div id="auditMeta" class="audit-meta"></div>
-      <div id="auditList" class="audit-list"></div>
     </section>
 
-    <!-- 2. Towers -->
-    <section id="sec-towers" class="section-block">
-      <div class="section-title">
-        <h2>2. Phân tích Tháp (Towers)</h2>
-        <span class="muted">Quy tắc vàng: Nâng cấp lên cấp cao hơn thì DPS/Gold nên giảm dần (trả phí cho hiệu quả ô đất).</span>
+    <!-- TAB 2: THÁP -->
+    <section class="tab-panel" id="panel-towers" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Phân tích sức mạnh Tháp</h2>
+          <p class="muted">So sánh hiệu quả theo vàng (DPS / Vàng) và sát thương tối đa ở cả 4 cấp nâng cấp.</p>
+        </div>
       </div>
 
       <div class="chart-grid-2">
         <div class="card">
           <div class="card-head">
-            <h3>Đường cong DPS / Gold (Lv1 → Lv4)</h3>
+            <div>
+              <h3>Hiệu quả vàng theo cấp (DPS / Vàng)</h3>
+              <p class="muted">Đường đi xuống nhẹ từ Lv1 tới Lv4 là chuẩn cân bằng tốt.</p>
+            </div>
             <div id="legendDpg" class="legend"></div>
           </div>
           <div class="chart-wrap">
@@ -85,7 +138,10 @@
 
         <div class="card">
           <div class="card-head">
-            <h3>Tổng DPS tối đa theo cấp (Direct + Burn)</h3>
+            <div>
+              <h3>Tổng sát thương mỗi giây (Tổng DPS)</h3>
+              <p class="muted">Bao gồm đòn bắn trực tiếp, đa tia và sát thương cháy.</p>
+            </div>
             <div id="legendDps" class="legend"></div>
           </div>
           <div class="chart-wrap">
@@ -97,8 +153,16 @@
 
       <div class="card">
         <div class="card-head">
-          <h3>Bảng chỉ số chi tiết toàn bộ tháp</h3>
-          <span class="muted">Đơn MT = sát thương lên 1 mục tiêu · Tổng DPS = khi bắn đủ số tia (`bolts`) + đốt (`burnDps`).</span>
+          <div>
+            <h3>Bảng chỉ số chi tiết</h3>
+            <p class="muted">Đơn MT là sát thương lên 1 mục tiêu. Tổng DPS tính khi bắn đủ số tia và hiệu ứng đốt.</p>
+          </div>
+          <div class="filter-pills" id="towerFilters">
+            <button class="filter-pill active" data-tfilter="all">Tất cả (20)</button>
+            <button class="filter-pill" data-tfilter="lv1">Chỉ Lv 1</button>
+            <button class="filter-pill" data-tfilter="lv4">Chỉ Lv 4</button>
+            <button class="filter-pill" data-tfilter="inverted">Ngược chuẩn</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table id="towerTable">
@@ -108,14 +172,14 @@
                 <th>Cấp</th>
                 <th class="num">Giá nâng</th>
                 <th class="num">Tổng vốn</th>
-                <th class="num">DMG</th>
+                <th class="num">ST</th>
                 <th class="num">Tốc (s)</th>
                 <th class="num">Tia</th>
                 <th class="num">Tầm</th>
                 <th class="num">Đơn MT DPS</th>
                 <th class="num">Tổng DPS</th>
-                <th class="num">DPS / Gold</th>
-                <th class="num">Gold / DPS</th>
+                <th class="num">DPS / Vàng</th>
+                <th class="num">Vàng / DPS</th>
                 <th>Đường cong</th>
               </tr>
             </thead>
@@ -125,17 +189,22 @@
       </div>
     </section>
 
-    <!-- 3. Waves & Economy -->
-    <section id="sec-waves" class="section-block">
-      <div class="section-title">
-        <h2>3. Biểu đồ Wave, Kinh tế &amp; Áp lực Boss</h2>
-        <span class="muted">Theo dõi điểm bùng phát lạm phát vàng (Wave 10–15+) và quãng đường Boss sống sót.</span>
+    <!-- TAB 3: ĐỢT & KINH TẾ -->
+    <section class="tab-panel" id="panel-waves" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Áp lực Đợt quái &amp; Kinh tế</h2>
+          <p class="muted">Theo dõi tương quan giữa vàng tích luỹ, áp lực máu mỗi giây và quãng đường sống sót của Boss.</p>
+        </div>
       </div>
 
       <div class="chart-grid-2">
         <div class="card">
           <div class="card-head">
-            <h3>Áp lực Wave (HPS &amp; Required DPS) vs Sức mạnh ước tính</h3>
+            <div>
+              <h3>Sức mạnh đội hình vs Áp lực đợt</h3>
+              <p class="muted">Đường xanh cao hơn đường vàng nghĩa là người chơi đủ sát thương dọn đợt.</p>
+            </div>
             <div id="legendWaveDps" class="legend"></div>
           </div>
           <div class="chart-wrap">
@@ -146,7 +215,10 @@
 
         <div class="card">
           <div class="card-head">
-            <h3>Power Ratio (×) &amp; Quãng đường Boss đi được (%)</h3>
+            <div>
+              <h3>Tỉ lệ sức mạnh &amp; Đường đi của Boss (%)</h3>
+              <p class="muted">Boss nên đi được ít nhất 50% bản đồ để tạo cảm giác kịch tính.</p>
+            </div>
             <div id="legendBossPath" class="legend"></div>
           </div>
           <div class="chart-wrap">
@@ -158,7 +230,10 @@
 
       <div class="card">
         <div class="card-head">
-          <h3>Vàng tích lũy đầu đợt vs Tổng máu Wave (HP)</h3>
+          <div>
+            <h3>Vàng tích luỹ đầu đợt vs Tổng máu đợt</h3>
+            <p class="muted">Quan sát tốc độ phình to của kinh tế so với tổng máu quái qua từng đợt.</p>
+          </div>
           <div id="legendEconomy" class="legend"></div>
         </div>
         <div class="chart-wrap chart-tall">
@@ -169,26 +244,33 @@
 
       <div class="card">
         <div class="card-head">
-          <h3>Bảng chi tiết từng đợt (Waves)</h3>
-          <span class="muted">Hàng nổi bật = Đợt có Boss · Cảnh báo đỏ = nhảy HPS ≥ 2.2×.</span>
+          <div>
+            <h3>Bảng chi tiết từng đợt</h3>
+            <p class="muted">Thành phần viết tắt: Thường / Nhanh / Giáp dày / Hồi máu / Boss.</p>
+          </div>
+          <div class="filter-pills" id="waveFilters">
+            <button class="filter-pill active" data-wfilter="all">Tất cả đợt</button>
+            <button class="filter-pill" data-wfilter="boss">Chỉ đợt Boss</button>
+            <button class="filter-pill" data-wfilter="alert">Có cảnh báo</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table id="waveTable">
             <thead>
               <tr>
                 <th>Đợt</th>
-                <th class="num">Tổng quái</th>
+                <th class="num">Số quái</th>
                 <th>Thành phần (N / F / T / H / B)</th>
                 <th class="num">Tổng HP</th>
                 <th class="num">T.gian ra</th>
                 <th class="num">HPS</th>
                 <th class="num">Nhảy HPS</th>
-                <th class="num">Req. DPS</th>
-                <th class="num">Vàng đầu đợt</th>
-                <th class="num">Vàng đợt</th>
-                <th class="num">Est. DPS</th>
-                <th class="num">Power ×</th>
-                <th class="num">Boss đường %</th>
+                <th class="num">DPS cần</th>
+                <th class="num">Vàng đầu</th>
+                <th class="num">Thu thêm</th>
+                <th class="num">DPS ước tính</th>
+                <th class="num">Tỉ lệ ×</th>
+                <th class="num">Boss %</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -197,28 +279,35 @@
       </div>
     </section>
 
-    <!-- 4. Enemies -->
-    <section id="sec-enemies" class="section-block">
+    <!-- TAB 4: QUÁI VẬT -->
+    <section class="tab-panel" id="panel-enemies" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Chỉ số Quái vật theo màn đang chọn</h2>
+          <p class="muted">Máu và tốc độ đã nhân tự động theo hệ số độ khó của màn chơi hiện tại.</p>
+        </div>
+      </div>
+
+      <div id="enemyCards" class="enemy-cards"></div>
+
       <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>4. Chỉ số Quái vật theo màn đang chọn</h2>
-            <p class="muted">Đã nhân theo hệ số <code>hpScale</code> và <code>speedScale</code> của màn chơi.</p>
-          </div>
+        <div class="card-head compact">
+          <h3>Bảng so sánh chi tiết quái vật</h3>
+          <span class="muted">Tính theo chiều dài đường cong thực tế của màn chơi</span>
         </div>
         <div class="table-wrap">
           <table id="enemyTable">
             <thead>
               <tr>
-                <th>Quái</th>
+                <th>Loại quái</th>
                 <th class="num">HP gốc</th>
                 <th class="num">HP màn</th>
                 <th class="num">Tốc độ (px/s)</th>
-                <th class="num">Thời gian hết đường</th>
-                <th class="num">Vàng thưởng</th>
+                <th class="num">Đi hết đường</th>
+                <th class="num">Thưởng vàng</th>
                 <th class="num">HP / Vàng</th>
                 <th class="num">Trừ mạng</th>
-                <th>Ghi chú</th>
+                <th>Đặc điểm</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -227,26 +316,30 @@
       </div>
     </section>
 
-    <!-- 5. Matchup & What-If Sandbox -->
-    <section id="sec-sandbox" class="section-block">
-      <div class="section-title">
-        <h2>5. Máy tính Đối đầu (TTK) &amp; Giả lập What-If</h2>
-        <span class="muted">Thử nghiệm chỉnh sửa chỉ số tháp trực tiếp và xuất đoạn patch JSON cho bản vá mùa mới.</span>
+    <!-- TAB 5: THỬ NGHIỆM (ĐỐI ĐẦU & WHAT-IF) -->
+    <section class="tab-panel" id="panel-sandbox" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Mô phỏng đối đầu &amp; Thử chỉnh chỉ số</h2>
+          <p class="muted">Tính nhanh thời gian hạ gục (TTK) và chỉnh thử chỉ số tháp rồi xuất ngay đoạn mã bản vá.</p>
+        </div>
       </div>
 
       <div class="chart-grid-2">
-        <!-- Matchup -->
         <div class="card">
           <div class="card-head">
-            <h3>Máy tính đối đầu 1 Tháp vs 1 Quái</h3>
+            <div>
+              <h3>Đối đầu 1 Tháp vs 1 Quái</h3>
+              <p class="muted">Ước tính sát thương thực tế và quãng đường quái kịp di chuyển.</p>
+            </div>
           </div>
           <div class="form-grid">
             <label>
-              <span>Tháp</span>
+              <span>Chọn tháp</span>
               <select id="muTower"></select>
             </label>
             <label>
-              <span>Cấp</span>
+              <span>Cấp độ</span>
               <select id="muLevel">
                 <option value="1">Lv 1</option>
                 <option value="2">Lv 2</option>
@@ -255,7 +348,7 @@
               </select>
             </label>
             <label>
-              <span>Quái</span>
+              <span>Chọn quái</span>
               <select id="muEnemy"></select>
             </label>
             <label>
@@ -266,14 +359,16 @@
           <div id="muResult" class="mu-result"></div>
         </div>
 
-        <!-- What-If Sandbox -->
         <div class="card">
           <div class="card-head">
-            <h3>Giả lập chỉnh chỉ số tháp (What-If)</h3>
+            <div>
+              <h3>Chỉnh thử chỉ số tháp</h3>
+              <p class="muted">Thay đổi giá, sát thương, tốc độ bắn và xem đường cong DPS / Vàng cập nhật ngay.</p>
+            </div>
             <div class="sandbox-actions">
               <select id="wiTower"></select>
-              <button id="btnWiReset" class="btn-ghost">Reset</button>
-              <button id="btnWiCopy" class="btn-secondary">Copy Patch JS</button>
+              <button id="btnWiReset" class="btn-ghost">Đặt lại</button>
+              <button id="btnWiCopy" class="btn-secondary">Sao chép Patch</button>
             </div>
           </div>
           <div id="wiEditor" class="wi-editor"></div>
@@ -284,7 +379,7 @@
   </main>
 
   <footer class="footer">
-    <span>Balance Studio · Đọc trực tiếp từ <code>js/data/</code> (không cần build) · <a href="../docs/balance.md" target="_blank">Xem ghi chú cân bằng (docs/balance.md)</a></span>
+    <span>Balance Studio · Đọc trực tiếp từ <code>js/data/</code> · <a href="../docs/balance.md" target="_blank">Xem tài liệu cân bằng</a></span>
   </footer>
 
   <script type="module" src="./app.js"></script>

@@ -1,5 +1,5 @@
-// Công cụ tính toán & kiểm tra cân bằng (Balance Analyzer & Audit Engine).
-// Thuần ES Module — chạy được cả trên trình duyệt (/balance) lẫn Node.js CLI.
+// Công cụ tính toán và kiểm tra cân bằng (Balance Analyzer & Audit Engine).
+// Thuần ES Module, chạy được cả trên trình duyệt (/balance) lẫn CLI.
 
 import { BASE_TOWERS } from '../js/data/towers.js';
 import { BASE_ENEMIES } from '../js/data/enemies.js';
@@ -7,6 +7,7 @@ import { STAGES } from '../js/data/stages.js';
 import { composition as waveComposition, spawnInterval as waveSpawnInterval, waveBonus as waveBonusGold } from '../js/data/waves.js';
 import { SEASONS, applyPatch } from '../js/data/balance/index.js';
 import { TILE, SELL_RATIO, BURN_HEAL_REDUCTION, ACTIVE_SEASON } from '../js/config.js';
+import { buildSmoothPath } from '../js/core/pathMath.js';
 
 export {
   STAGES, SEASONS, ACTIVE_SEASON, TILE, SELL_RATIO, BURN_HEAL_REDUCTION,
@@ -23,16 +24,9 @@ export function getSeasonData(seasonId = ACTIVE_SEASON) {
   };
 }
 
-// Tính độ dài đường đi (px) của một màn chơi.
+// Tính độ dài đường cong mượt (px) của một màn chơi (khớp hoàn toàn với đường đi trong game).
 export function calcPathLength(stage) {
-  let len = 0;
-  const wp = stage.waypoints;
-  for (let i = 1; i < wp.length; i++) {
-    const dx = (wp[i][0] - wp[i - 1][0]) * TILE;
-    const dy = (wp[i][1] - wp[i - 1][1]) * TILE;
-    len += Math.hypot(dx, dy);
-  }
-  return len;
+  return buildSmoothPath(stage.waypoints, 40).totalLen;
 }
 
 // Phân tích chi tiết mọi cấp độ của toàn bộ tháp.
@@ -140,7 +134,7 @@ export function analyzeStage(stage, enemies, towers) {
   const towerAnalysis = analyzeTowers(towers);
 
   // Hệ số DPS/Gold trung bình đại diện cho đội hình thực tế của người chơi (đã trừ hao 20% thời gian ngắm/di chuyển/overkill).
-  // Đầu game dùng tháp cấp 1–2 (DPS/G cao hơn), cuối game nâng cấp 3–4 (DPS/G thấp hơn nhưng cô đặc hỏa lực).
+  // Đầu game dùng tháp cấp 1 và 2 (DPS/G cao hơn), cuối game nâng cấp 3 và 4 (DPS/G thấp hơn nhưng cô đặc hoả lực).
   const dmgTowers = ['arrow', 'cannon', 'sniper', 'flamethrower']
     .map(id => towerAnalysis.byId[id])
     .filter(Boolean);
@@ -273,7 +267,7 @@ export function calcMatchup(towerRow, enemy, targetsHit = 1) {
   };
 }
 
-// Kiểm tra cân bằng tự động (Audit Engine) — chạy khi bấm nút "Kiểm tra cân bằng nhanh".
+// Kiểm tra cân bằng tự động (Audit Engine), chạy khi bấm nút "Kiểm tra nhanh".
 export function runBalanceAudit(seasonId, stage, towers, enemies) {
   const tAnalysis = analyzeTowers(towers);
   const sAnalysis = analyzeStage(stage, enemies, towers);
@@ -299,7 +293,7 @@ export function runBalanceAudit(seasonId, stage, towers, enemies) {
       'fail',
       'Tháp',
       'Đường cong DPS/Gold bị đảo ngược',
-      `Tháp ${invertedTowers.join('; ')} có DPS/Gold TĂNG khi nâng cấp — dễ gây meta chỉ dồn tiền spam 1 loại tháp.`,
+      `Tháp ${invertedTowers.join('; ')} có DPS/Gold TĂNG khi nâng cấp, dễ gây meta chỉ dồn tiền mua 1 loại tháp.`,
       `${invertedTowers.length} tháp lỗi`
     );
   } else {
@@ -332,7 +326,7 @@ export function runBalanceAudit(seasonId, stage, towers, enemies) {
       'pass',
       'Tháp',
       'Không có tháp Lv4 phá vỡ cân bằng DPS/Gold',
-      `Cao nhất là ${topLv4.name} Lv4 (${topLv4.totalDps.toFixed(1)} DPS, ${topLv4.dpsPerGold.toFixed(3)} DPS/G — nằm trong ngưỡng an toàn so với trung bình ${avgLv4Dpg.toFixed(3)}).`,
+      `Cao nhất là ${topLv4.name} Lv4 (${topLv4.totalDps.toFixed(1)} DPS, ${topLv4.dpsPerGold.toFixed(3)} DPS/G, nằm trong ngưỡng an toàn so với trung bình ${avgLv4Dpg.toFixed(3)}).`,
       `TB ${avgLv4Dpg.toFixed(3)} DPS/G`
     );
   }
@@ -383,7 +377,7 @@ export function runBalanceAudit(seasonId, stage, towers, enemies) {
     );
   }
 
-  // 5. Kiểm tra độ chặt đầu game (Wave 1–5)
+  // 5. Kiểm tra độ chặt đầu game (Wave 1 đến 5)
   const earlyWaves = sAnalysis.waves.filter(w => w.wave <= 5);
   const hardestEarly = [...earlyWaves].sort((a, b) => a.powerRatio - b.powerRatio)[0];
   if (hardestEarly.powerRatio < 0.75) {
@@ -391,14 +385,14 @@ export function runBalanceAudit(seasonId, stage, towers, enemies) {
       'fail',
       'Đầu game',
       `Áp lực quá gắt ở Wave ${hardestEarly.wave}`,
-      `Power Ratio chỉ đạt ${hardestEarly.powerRatio.toFixed(2)} (DPS ước tính ${hardestEarly.estPlayerDps.toFixed(0)} vs yêu cầu ${hardestEarly.requiredDps.toFixed(0)}) — người chơi mới dễ thua sớm.`,
+      `Power Ratio chỉ đạt ${hardestEarly.powerRatio.toFixed(2)} (DPS ước tính ${hardestEarly.estPlayerDps.toFixed(0)} so với yêu cầu ${hardestEarly.requiredDps.toFixed(0)}), người chơi mới dễ thua sớm.`,
       `${hardestEarly.powerRatio.toFixed(2)}×`
     );
   } else if (hardestEarly.powerRatio > 1.8) {
     push(
       'warn',
       'Đầu game',
-      'Đầu game (Wave 1–5) hơi dư giả vàng',
+      'Đầu game (Wave 1 đến 5) hơi dư giả vàng',
       `Ngay cả wave khó nhất đầu game (W${hardestEarly.wave}) cũng có Power Ratio ${hardestEarly.powerRatio.toFixed(2)}×.`,
       `${hardestEarly.powerRatio.toFixed(2)}×`
     );
@@ -406,7 +400,7 @@ export function runBalanceAudit(seasonId, stage, towers, enemies) {
     push(
       'pass',
       'Đầu game',
-      'Đầu game (Wave 1–5) có độ căng hợp lý',
+      'Đầu game (Wave 1 đến 5) có độ căng hợp lý',
       `Mốc thử thách nhất đầu game là Wave ${hardestEarly.wave} với Power Ratio ${hardestEarly.powerRatio.toFixed(2)}×.`,
       `${hardestEarly.powerRatio.toFixed(2)}×`
     );

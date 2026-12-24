@@ -1,7 +1,7 @@
 // Thư viện vẽ biểu đồ nhẹ bằng HTML5 Canvas (HiDPI, có tooltip khi rê chuột, 0 thư viện ngoài).
 
-const CHART_FONT = '12px system-ui, -apple-system, Segoe UI, sans-serif';
-const CHART_FONT_SM = '11px system-ui, -apple-system, Segoe UI, sans-serif';
+const CHART_FONT = '12px "Be Vietnam Pro", system-ui, -apple-system, Segoe UI, sans-serif';
+const CHART_FONT_SM = '11px "Be Vietnam Pro", system-ui, -apple-system, Segoe UI, sans-serif';
 
 function setupCanvas(canvas) {
   const dpr = window.devicePixelRatio || 1;
@@ -35,7 +35,7 @@ function niceMax(val) {
 }
 
 function formatNum(v, decimals = 0) {
-  if (v === null || v === undefined || Number.isNaN(v)) return '—';
+  if (v === null || v === undefined || Number.isNaN(v)) return '0';
   if (Math.abs(v) >= 1000 && decimals === 0) return (v / 1000).toFixed(1) + 'k';
   return Number(v).toFixed(decimals);
 }
