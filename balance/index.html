@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balance Studio — Tower Defense</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="../" class="back-link" title="Quay lại game">← Game</a>
+      <div>
+        <h1>Balance Studio</h1>
+        <p class="subtitle">Trực quan hóa chỉ số, biểu đồ &amp; kiểm tra cân bằng nhanh</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="ctrl-group">
+        <span>Mùa cân bằng</span>
+        <select id="seasonSelect"></select>
+      </label>
+
+      <label class="ctrl-group">
+        <span>Màn chơi</span>
+        <select id="stageSelect"></select>
+      </label>
+
+      <label class="toggle-chip" title="Hiển thị thêm đường nét đứt của Mùa 1 (Gốc) để so sánh">
+        <input type="checkbox" id="compareS1">
+        <span>So sánh S1</span>
+      </label>
+
+      <button id="btnAudit" class="btn-primary">⚡ Kiểm tra cân bằng nhanh</button>
+    </div>
+  </header>
+
+  <nav class="subnav">
+    <a href="#sec-audit">1. Kiểm tra nhanh</a>
+    <a href="#sec-towers">2. Tháp &amp; DPS/Gold</a>
+    <a href="#sec-waves">3. Wave &amp; Kinh tế</a>
+    <a href="#sec-enemies">4. Quái vật</a>
+    <a href="#sec-sandbox">5. Đối đầu &amp; What-If</a>
+  </nav>
+
+  <main class="container">
+    <!-- KPIs -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- 1. Quick Balance Audit -->
+    <section class="card" id="sec-audit">
+      <div class="card-head">
+        <div>
+          <h2>1. Kiểm tra cân bằng nhanh (Balance Audit)</h2>
+          <p class="muted">Tự động rà soát đường cong DPS/Gold, tháp vượt trội, cú nhảy Wave HPS, lạm phát vàng và áp lực đầu game.</p>
+        </div>
+        <div class="audit-score-wrap">
+          <span class="score-label">Điểm cân bằng</span>
+          <span id="auditScore" class="score-badge">—</span>
+        </div>
+      </div>
+      <div id="auditMeta" class="audit-meta"></div>
+      <div id="auditList" class="audit-list"></div>
+    </section>
+
+    <!-- 2. Towers -->
+    <section id="sec-towers" class="section-block">
+      <div class="section-title">
+        <h2>2. Phân tích Tháp (Towers)</h2>
+        <span class="muted">Quy tắc vàng: Nâng cấp lên cấp cao hơn thì DPS/Gold nên giảm dần (trả phí cho hiệu quả ô đất).</span>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Đường cong DPS / Gold (Lv1 → Lv4)</h3>
+            <div id="legendDpg" class="legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartTowerDpg"></canvas>
+            <div class="tooltip" id="ttTowerDpg"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Tổng DPS tối đa theo cấp (Direct + Burn)</h3>
+            <div id="legendDps" class="legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartTowerDps"></canvas>
+            <div class="tooltip" id="ttTowerDps"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Bảng chỉ số chi tiết toàn bộ tháp</h3>
+          <span class="muted">Đơn MT = sát thương lên 1 mục tiêu · Tổng DPS = khi bắn đủ số tia (`bolts`) + đốt (`burnDps`).</span>
+        </div>
+        <div class="table-wrap">
+          <table id="towerTable">
+            <thead>
+              <tr>
+                <th>Tháp</th>
+                <th>Cấp</th>
+                <th class="num">Giá nâng</th>
+                <th class="num">Tổng vốn</th>
+                <th class="num">DMG</th>
+                <th class="num">Tốc (s)</th>
+                <th class="num">Tia</th>
+                <th class="num">Tầm</th>
+                <th class="num">Đơn MT DPS</th>
+                <th class="num">Tổng DPS</th>
+                <th class="num">DPS / Gold</th>
+                <th class="num">Gold / DPS</th>
+                <th>Đường cong</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Waves & Economy -->
+    <section id="sec-waves" class="section-block">
+      <div class="section-title">
+        <h2>3. Biểu đồ Wave, Kinh tế &amp; Áp lực Boss</h2>
+        <span class="muted">Theo dõi điểm bùng phát lạm phát vàng (Wave 10–15+) và quãng đường Boss sống sót.</span>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Áp lực Wave (HPS &amp; Required DPS) vs Sức mạnh ước tính</h3>
+            <div id="legendWaveDps" class="legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartWaveDps"></canvas>
+            <div class="tooltip" id="ttWaveDps"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Power Ratio (×) &amp; Quãng đường Boss đi được (%)</h3>
+            <div id="legendBossPath" class="legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartBossPath"></canvas>
+            <div class="tooltip" id="ttBossPath"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Vàng tích lũy đầu đợt vs Tổng máu Wave (HP)</h3>
+          <div id="legendEconomy" class="legend"></div>
+        </div>
+        <div class="chart-wrap chart-tall">
+          <canvas id="chartEconomy"></canvas>
+          <div class="tooltip" id="ttEconomy"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Bảng chi tiết từng đợt (Waves)</h3>
+          <span class="muted">Hàng nổi bật = Đợt có Boss · Cảnh báo đỏ = nhảy HPS ≥ 2.2×.</span>
+        </div>
+        <div class="table-wrap">
+          <table id="waveTable">
+            <thead>
+              <tr>
+                <th>Đợt</th>
+                <th class="num">Tổng quái</th>
+                <th>Thành phần (N / F / T / H / B)</th>
+                <th class="num">Tổng HP</th>
+                <th class="num">T.gian ra</th>
+                <th class="num">HPS</th>
+                <th class="num">Nhảy HPS</th>
+                <th class="num">Req. DPS</th>
+                <th class="num">Vàng đầu đợt</th>
+                <th class="num">Vàng đợt</th>
+                <th class="num">Est. DPS</th>
+                <th class="num">Power ×</th>
+                <th class="num">Boss đường %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Enemies -->
+    <section id="sec-enemies" class="section-block">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>4. Chỉ số Quái vật theo màn đang chọn</h2>
+            <p class="muted">Đã nhân theo hệ số <code>hpScale</code> và <code>speedScale</code> của màn chơi.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="enemyTable">
+            <thead>
+              <tr>
+                <th>Quái</th>
+                <th class="num">HP gốc</th>
+                <th class="num">HP màn</th>
+                <th class="num">Tốc độ (px/s)</th>
+                <th class="num">Thời gian hết đường</th>
+                <th class="num">Vàng thưởng</th>
+                <th class="num">HP / Vàng</th>
+                <th class="num">Trừ mạng</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Matchup & What-If Sandbox -->
+    <section id="sec-sandbox" class="section-block">
+      <div class="section-title">
+        <h2>5. Máy tính Đối đầu (TTK) &amp; Giả lập What-If</h2>
+        <span class="muted">Thử nghiệm chỉnh sửa chỉ số tháp trực tiếp và xuất đoạn patch JSON cho bản vá mùa mới.</span>
+      </div>
+
+      <div class="chart-grid-2">
+        <!-- Matchup -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Máy tính đối đầu 1 Tháp vs 1 Quái</h3>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Tháp</span>
+              <select id="muTower"></select>
+            </label>
+            <label>
+              <span>Cấp</span>
+              <select id="muLevel">
+                <option value="1">Lv 1</option>
+                <option value="2">Lv 2</option>
+                <option value="3">Lv 3</option>
+                <option value="4" selected>Lv 4</option>
+              </select>
+            </label>
+            <label>
+              <span>Quái</span>
+              <select id="muEnemy"></select>
+            </label>
+            <label>
+              <span>Số mục tiêu trúng</span>
+              <input id="muTargets" type="number" min="1" max="10" value="1">
+            </label>
+          </div>
+          <div id="muResult" class="mu-result"></div>
+        </div>
+
+        <!-- What-If Sandbox -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Giả lập chỉnh chỉ số tháp (What-If)</h3>
+            <div class="sandbox-actions">
+              <select id="wiTower"></select>
+              <button id="btnWiReset" class="btn-ghost">Reset</button>
+              <button id="btnWiCopy" class="btn-secondary">Copy Patch JS</button>
+            </div>
+          </div>
+          <div id="wiEditor" class="wi-editor"></div>
+          <div id="wiPreview" class="wi-preview"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Balance Studio · Đọc trực tiếp từ <code>js/data/</code> (không cần build) · <a href="../docs/balance.md" target="_blank">Xem ghi chú cân bằng (docs/balance.md)</a></span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
