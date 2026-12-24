@@ -22,4 +22,5 @@
 
 ## Mốc 4 — Đa thiết bị & Cộng đồng nội bộ (v1.2+)
 - [ ] Responsive UI + hỗ trợ cảm ứng cho điện thoại/tablet.
+- [ ] Hỗ trợ đa ngôn ngữ (i18n): **Tiếng Việt / Tiếng Anh** (2 ngôn ngữ cho giao diện, tên tháp/quái và tài liệu trong game).
 - [ ] Bảng xếp hạng nội bộ (nếu triển khai backend nhẹ).
